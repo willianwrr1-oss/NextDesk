@@ -1,6 +1,8 @@
-NextDesk 1.8.1 - somente os arquivos alterados desde a 1.8.0 (pacote acumulado)
-Copie as pastas sobre o projeto, mantendo os caminhos.
+NextDesk 1.8.2 - alterações (sobre a 1.8.1)
 
-- EditorCanvas.kt: faltava importar isSecondaryPressed (botão da S Pen)
-- SettingsWidgets.kt: faltavam importar getValue/setValue no controle deslizante
-- build.gradle.kts (1.8.1), README.md
+- Página sempre centralizada; zoom mínimo = largura da tela (não afasta mais além disso).
+- Rejeição de palma: toque durante ou até 0,7 s depois da caneta é ignorado; dedo na tela com a caneta escrevendo não vira zoom/rolagem.
+- Rabisco de apagar: 3 ou mais zigue-zagues (cima/baixo) com a caneta apagam o que estiver sob o rabisco (traços, formas, textos etc.). O rabisco não fica desenhado. Letras pequenas não disparam.
+
+Arquivos: EditorCanvas.kt, EditorTools.kt, EditorToolsTest.kt, build.gradle.kts, README.md
+Dica: se alguma letra sua sumir sem querer, desfaça (desfazer) e me avise para ajustar a sensibilidade.

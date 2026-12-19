@@ -15,7 +15,7 @@ android {
         targetSdk = 34
         // versionCode = minutos desde 1970, para sempre crescer a cada compilação
         versionCode = (System.currentTimeMillis() / 60000L).toInt()
-        versionName = "1.8.1"
+        versionName = "1.8.2"
     }
 
     // Chave fixa de depuração: sem ela cada compilação no GitHub sai assinada com uma chave diferente

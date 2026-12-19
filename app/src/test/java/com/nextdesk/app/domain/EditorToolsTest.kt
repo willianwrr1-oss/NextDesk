@@ -69,3 +69,20 @@ class EditorToolsTest {
         assertNull(ShapeRecognizer.recognize(floatArrayOf(0f, 0f, 1f, 1f)))
     }
 }
+
+class ScribbleTest {
+    private fun zigzag(sweeps: Int, amp: Float): FloatArray {
+        val out = ArrayList<Float>()
+        for (s in 0..sweeps) for (k in 0 until 5) {
+            val t = k / 5f
+            val y = if (s % 2 == 0) amp * t else amp * (1 - t)
+            out.add(s * 8f + k * 1.6f); out.add(y)
+        }
+        return out.toFloatArray()
+    }
+
+    @Test fun threeZigzagsAreAScribble() { assertTrue(Scribble.isScribble(zigzag(7, 30f))) }
+    @Test fun twoZigzagsAreNot() { assertTrue(!Scribble.isScribble(zigzag(3, 30f))) }
+    @Test fun smallHandwritingWaveIsNot() { assertTrue(!Scribble.isScribble(zigzag(9, 6f))) }
+    @Test fun straightLineIsNot() { assertTrue(!Scribble.isScribble(FloatArray(40) { i -> if (i % 2 == 0) i * 3f else 5f })) }
+}

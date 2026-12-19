@@ -129,3 +129,38 @@ object ShapeRecognizer {
         return null
     }
 }
+
+object Scribble {
+    /**
+     * Rabisco de apagar: pelo menos 6 passadas de cima a baixo e de baixo a cima (3 idas e vindas),
+     * cada uma com no mínimo [minSweep] de altura e parecidas entre si. Letras e ondas pequenas não contam.
+     */
+    fun isScribble(p: FloatArray, minSweep: Float = 10f): Boolean {
+        val n = p.size / 2
+        if (n < 8) return false
+        val sweeps = ArrayList<Float>()
+        var dir = 0
+        var start = p[1]
+        var extreme = p[1]
+        for (i in 1 until n) {
+            val y = p[i * 2 + 1]
+            when (dir) {
+                0 -> if (abs(y - extreme) >= minSweep) { dir = if (y > extreme) 1 else -1; start = extreme; extreme = y }
+                1 -> if (y > extreme) extreme = y else if (extreme - y >= minSweep) {
+                    sweeps.add(extreme - start); start = extreme; extreme = y; dir = -1
+                }
+                else -> if (y < extreme) extreme = y else if (y - extreme >= minSweep) {
+                    sweeps.add(start - extreme); start = extreme; extreme = y; dir = 1
+                }
+            }
+        }
+        if (dir != 0 && abs(extreme - start) >= minSweep) sweeps.add(abs(extreme - start))
+        if (sweeps.size < 6) return false
+        val top = sweeps.max()
+        if (sweeps.count { it >= top * 0.5f } < 6) return false
+        // Rabisco é apertado: a largura total fica pequena perto das passadas (letras como "mmm" avançam mais).
+        var minX = p[0]; var maxX = p[0]
+        for (i in 0 until n) { minX = min(minX, p[i * 2]); maxX = max(maxX, p[i * 2]) }
+        return (maxX - minX) <= sweeps.average().toFloat() * sweeps.size * 0.5f
+    }
+}

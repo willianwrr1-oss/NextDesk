@@ -28,6 +28,8 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.positionChange
@@ -63,6 +65,7 @@ import com.nextdesk.app.domain.ShapeRecognizer
 import com.nextdesk.app.domain.StrokeElement
 import com.nextdesk.app.domain.TableElement
 import com.nextdesk.app.domain.TextElement
+import com.nextdesk.app.domain.Scribble
 import com.nextdesk.app.domain.displayText
 import com.nextdesk.app.domain.fixedBox
 import com.nextdesk.app.domain.makeShape
@@ -85,17 +88,31 @@ class EditorViewport {
 
     fun fit(pageW: Float, pageH: Float) {
         if (canvas.width == 0 || canvas.height == 0) return
-        fitScale = ((canvas.width - 32f) / pageW).coerceAtLeast(0.05f)
+        fitScale = (canvas.width / pageW).coerceAtLeast(0.05f)
         scale = fitScale
-        offset = Offset((canvas.width - pageW * scale) / 2f, 16f)
+        offset = Offset(0f, 16f)
         initializedFor = pageW to pageH
+        pw = pageW; ph = pageH
+    }
+
+    private var pw = 0f
+    private var ph = 0f
+
+    /** Mantém a página centralizada na largura quando ela cabe e sem sair da tela quando é maior. */
+    private fun clampOffset(o: Offset): Offset {
+        if (pw <= 0f || canvas.width == 0) return o
+        val w = pw * scale
+        val h = ph * scale
+        val x = if (w <= canvas.width) (canvas.width - w) / 2f else o.x.coerceIn(canvas.width - w, 0f)
+        val y = if (h <= canvas.height) 16f.coerceAtMost((canvas.height - h) / 2f).coerceAtLeast(0f) else o.y.coerceIn(canvas.height - h - 16f, 16f)
+        return Offset(x, y)
     }
 
     fun transform(zoom: Float, pan: Offset, centroid: Offset) {
-        val newScale = (scale * zoom).coerceIn(fitScale * 0.4f, fitScale * 8f)
+        val newScale = (scale * zoom).coerceIn(fitScale, fitScale * 8f)
         val k = newScale / scale
-        offset = (offset - centroid) * k + centroid + pan
         scale = newScale
+        offset = clampOffset((offset - centroid) * k + centroid + pan)
     }
 
     fun toPage(p: Offset): Offset = (p - offset) / scale
@@ -228,17 +245,35 @@ fun EditorCanvas(
     fun hitTest(p: Offset, slop: Float): EditorElement? = elements.asReversed().firstOrNull { elementHit(it, p, slop) }
 
     LaunchedEffect(viewport.canvas, pageW, pageH) {
-        if (viewport.initializedFor != pageW to pageH) viewport.fit(pageW, pageH)
+        val ideal = viewport.canvas.width / pageW
+        if (viewport.initializedFor != pageW to pageH || (viewport.canvas.width > 0 && kotlin.math.abs(viewport.fitScale - ideal) > ideal * 0.005f)) viewport.fit(pageW, pageH)
     }
 
     val tool = viewModel.tool
+    // Rejeição de palma: toque durante/logo após a caneta (ou com ela perto da tela) é ignorado.
+    val lastStylus = remember { longArrayOf(0L) }
     Canvas(
         modifier
             .fillMaxSize()
             .onSizeChanged { viewport.canvas = it }
+            .pointerInput(Unit) {
+                awaitPointerEventScope {
+                    while (true) {
+                        val ev = awaitPointerEvent(PointerEventPass.Initial)
+                        val now = System.currentTimeMillis()
+                        if (ev.changes.any { it.type == PointerType.Stylus && (it.pressed || it.previousPressed || ev.type == PointerEventType.Move || ev.type == PointerEventType.Enter) }) lastStylus[0] = now
+                    }
+                }
+            }
             .pointerInput(tool, viewModel.penOnly) {
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
+                    if (down.type == PointerType.Touch && System.currentTimeMillis() - lastStylus[0] < 700L) {
+                        // palma encostando com a caneta perto: ignora o gesto inteiro
+                        down.consume()
+                        do { val e = awaitPointerEvent(); e.changes.forEach { it.consume() } } while (e.changes.any { it.pressed })
+                        return@awaitEachGesture
+                    }
                     val interact = down.type == PointerType.Stylus || down.type == PointerType.Mouse || !viewModel.penOnly
                     // Botão lateral da caneta (S Pen) apaga enquanto estiver apertado.
                     val penButton = viewModel.spenEraser && down.type == PointerType.Stylus && currentEvent.buttons.isSecondaryPressed
@@ -280,7 +315,11 @@ fun EditorCanvas(
 
                     do {
                         val event = awaitPointerEvent()
-                        val pressed = event.changes.count { it.pressed }
+                        if (down.type == PointerType.Stylus) {
+                            // dedo/palma enquanto a caneta está na tela não vira zoom nem rolagem
+                            event.changes.forEach { if (it.type == PointerType.Touch) it.consume() }
+                        }
+                        val pressed = if (down.type == PointerType.Stylus) 1 else event.changes.count { it.pressed }
                         if (pressed >= 2) {
                             if (!multi) {
                                 multi = true
@@ -324,9 +363,30 @@ fun EditorCanvas(
                                     val (ex, ey) = Ruler.snapEnd(raw[0], raw[1], raw[raw.size - 2], raw[raw.size - 1], viewModel.rulerSnap)
                                     floatArrayOf(raw[0], raw[1], ex, ey)
                                 } else BrushGeometry.stabilize(raw, viewModel.stabilizer)
+                                val scribbled = !viewModel.ruler && Scribble.isScribble(arr, 14f)
+                                if (scribbled) {
+                                    var x0 = Float.MAX_VALUE; var y0 = Float.MAX_VALUE; var x1 = -Float.MAX_VALUE; var y1 = -Float.MAX_VALUE
+                                    for (i in 0 until arr.size / 2) { x0 = min(x0, arr[i * 2]); x1 = max(x1, arr[i * 2]); y0 = min(y0, arr[i * 2 + 1]); y1 = max(y1, arr[i * 2 + 1]) }
+                                    val area = Rect(x0 - 8f, y0 - 8f, x1 + 8f, y1 + 8f)
+                                    val slop = 10f / viewport.scale
+                                    val hits = elements.filter { e ->
+                                        when (e) {
+                                            is HeaderFooterElement -> false
+                                            is StrokeElement -> (0 until arr.size / 2).any { i -> e.hits(Offset(arr[i * 2], arr[i * 2 + 1]), slop) } ||
+                                                (0 until e.points.size / 2).all { i -> area.contains(Offset(e.points[i * 2], e.points[i * 2 + 1])) }
+                                            else -> {
+                                                val b = boundsOf(e)
+                                                b != null && area.contains(b.center)
+                                            }
+                                        }
+                                    }.map { it.id }.toSet()
+                                    if (hits.isNotEmpty()) viewModel.remove(hits)
+                                    live.clear(); livePressure.clear()
+                                } else {
                                 val shape = if (viewModel.autoShape && !viewModel.ruler && tool == EditorTool.PEN) ShapeRecognizer.recognize(arr) else null
                                 if (shape != null) viewModel.addShape(shape.kind, shape.x0, shape.y0, shape.x1, shape.y1)
                                 else viewModel.addStroke(arr, tool == EditorTool.MARKER, if (down.type == PointerType.Stylus) livePressure.toFloatArray() else null)
+                                }
                             }
                             erasingTool -> {
                                 if (viewModel.eraserPartial) {
