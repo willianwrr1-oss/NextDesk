@@ -13,7 +13,7 @@
     <string name="nav_search">Pesquisa</string>
     <string name="nav_settings">Configurações</string>
 
-    <string name="placeholder_phase">Este módulo será construído na Fase %1$d do projeto.</string>
+    <string name="placeholder_phase">Este módulo ainda não está disponível. Ele chega numa próxima versão.</string>
 
     <string name="dashboard_search_hint">Pesquisar cadernos, compromissos, tarefas e documentos</string>
     <string name="dashboard_today">Compromissos do dia</string>
@@ -347,6 +347,8 @@
         <item>Coil: Apache 2.0</item>
     </string-array>
     <string-array name="about_changelog">
+        <item>1.1.2: Abertura animada rápida (pulso), de cerca de 1,3 s.</item>
+        <item>1.1.1: Abertura animada contínua e texto do módulo Documentos corrigido.</item>
         <item>1.1.0: Oito novos templates: OEE, PCP, auditoria de processo e de produto, 8D, 5 Porquês, Ishikawa e RNC.</item>
         <item>1.0.0: Testes automatizados, revisão e documentação final.</item>
         <item>0.9.0: Configurações completas, senha e biometria, backup automático, armazenamento e Sobre.</item>
