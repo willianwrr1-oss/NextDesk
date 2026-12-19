@@ -1,8 +1,8 @@
-NextDesk 1.3.0 - somente os arquivos alterados desde a 1.2.0
+NextDesk 1.5.0 - somente os arquivos alterados desde a 1.4.0
 Copie as pastas sobre o projeto, mantendo os caminhos.
 
-- NextDeskShell.kt: menu em retrato com 3 estilos (trilho, menu que abre, barra inferior)
-- SettingsRepository.kt: preferencia do estilo do menu
-- SettingsScreen.kt: Configuracoes em lista e detalhe no retrato
-- SettingsSections.kt e SettingsWidgets.kt: opcao do menu e chips que quebram linha
-- strings.xml, build.gradle.kts (1.3.0), README.md
+- Theme.kt: cantos arredondados, 4 paletas novas (Aurora, Oceano, Sunset, Rosa), degradês e cores pastel
+- SettingsRepository.kt: novas cores de destaque
+- DashboardScreen.kt: início com cartão em degradê, atalhos e cadernos em cartões
+- NotebooksScreen.kt: cartões de caderno com capa em degradê
+- strings.xml, build.gradle.kts (1.5.0), README.md

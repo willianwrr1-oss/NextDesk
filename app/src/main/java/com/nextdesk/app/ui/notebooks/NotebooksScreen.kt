@@ -154,9 +154,11 @@ fun NotebookCard(
     onEdit: (() -> Unit)?,
     onDelete: (() -> Unit)?,
 ) {
-    Card(onClick = onOpen) {
+    Card(onClick = onOpen, shape = androidx.compose.foundation.shape.RoundedCornerShape(22.dp)) {
         Box(
-            Modifier.fillMaxWidth().height(72.dp).background(Color(notebook.coverColor)),
+            Modifier.fillMaxWidth().height(96.dp).background(
+                androidx.compose.ui.graphics.Brush.linearGradient(listOf(Color(notebook.coverColor), Color(notebook.coverColor).copy(alpha = 0.65f))),
+            ),
         ) {
             Text(
                 notebook.name.take(1).uppercase(),

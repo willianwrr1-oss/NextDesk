@@ -21,7 +21,7 @@ enum class ThemeMode { LIGHT, DARK, SYSTEM }
 /** Menu principal quando a tela não comporta o menu fixo (tablet em retrato e telas pequenas). */
 enum class MenuStyle { RAIL, DRAWER, BOTTOM }
 
-enum class AccentColor { NEXUS, TURQUESA, VIOLETA, VERDE, LARANJA }
+enum class AccentColor { NEXUS, TURQUESA, VIOLETA, VERDE, LARANJA, AURORA, OCEANO, SUNSET, ROSA }
 
 enum class DateFormatOption(val pattern: String) {
     BR("dd/MM/yyyy"), US("MM/dd/yyyy"), ISO("yyyy-MM-dd"),
@@ -38,6 +38,8 @@ data class AppPrefs(
     val dateFormat: DateFormatOption = DateFormatOption.BR,
     val penWidth: Float = 2.5f,
     val penOnly: Boolean = false,
+    val penBrush: String = "BALLPOINT",
+    val toolbarBottom: Boolean = false,
     val autoBackup: Boolean = false,
     val autoBackupDays: Int = 7,
     val autoBackupKeep: Int = 5,
@@ -62,6 +64,8 @@ class SettingsRepository(private val context: Context) {
         val dateFormat = stringPreferencesKey("date_format")
         val penWidth = floatPreferencesKey("pen_width")
         val penOnly = booleanPreferencesKey("pen_only")
+        val penBrush = stringPreferencesKey("pen_brush")
+        val toolbarBottom = booleanPreferencesKey("toolbar_bottom")
         val autoBackup = booleanPreferencesKey("auto_backup")
         val autoBackupDays = intPreferencesKey("auto_backup_days")
         val autoBackupKeep = intPreferencesKey("auto_backup_keep")
@@ -95,6 +99,8 @@ class SettingsRepository(private val context: Context) {
             dateFormat = p[K.dateFormat]?.let { runCatching { DateFormatOption.valueOf(it) }.getOrNull() } ?: d.dateFormat,
             penWidth = (p[K.penWidth] ?: d.penWidth).coerceIn(0.5f, 12f),
             penOnly = p[K.penOnly] ?: d.penOnly,
+            penBrush = p[K.penBrush] ?: d.penBrush,
+            toolbarBottom = p[K.toolbarBottom] ?: d.toolbarBottom,
             autoBackup = p[K.autoBackup] ?: d.autoBackup,
             autoBackupDays = (p[K.autoBackupDays] ?: d.autoBackupDays).coerceIn(1, 30),
             autoBackupKeep = (p[K.autoBackupKeep] ?: d.autoBackupKeep).coerceIn(1, 30),
@@ -116,6 +122,8 @@ class SettingsRepository(private val context: Context) {
         p[K.dateFormat] = v.dateFormat.name
         p[K.penWidth] = v.penWidth
         p[K.penOnly] = v.penOnly
+        p[K.penBrush] = v.penBrush
+        p[K.toolbarBottom] = v.toolbarBottom
         p[K.autoBackup] = v.autoBackup
         p[K.autoBackupDays] = v.autoBackupDays
         p[K.autoBackupKeep] = v.autoBackupKeep
