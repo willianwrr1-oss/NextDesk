@@ -239,8 +239,10 @@ fun EditorCanvas(
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
                     val interact = down.type == PointerType.Stylus || down.type == PointerType.Mouse || !viewModel.penOnly
-                    val drawing = interact && (tool == EditorTool.PEN || tool == EditorTool.MARKER)
-                    val erasingTool = interact && tool == EditorTool.ERASER
+                    // Botão lateral da caneta (S Pen) apaga enquanto estiver apertado.
+                    val penButton = viewModel.spenEraser && down.type == PointerType.Stylus && currentEvent.buttons.isSecondaryPressed
+                    val drawing = !penButton && interact && (tool == EditorTool.PEN || tool == EditorTool.MARKER)
+                    val erasingTool = interact && (tool == EditorTool.ERASER || (penButton && (tool == EditorTool.PEN || tool == EditorTool.MARKER)))
                     val shaping = interact && tool == EditorTool.SHAPE
                     val selecting = interact && tool == EditorTool.SELECT
                     var dragId: Long? = null
@@ -318,7 +320,7 @@ fun EditorCanvas(
                                 val raw = FloatArray(live.size * 2)
                                 live.forEachIndexed { i, o -> raw[i * 2] = o.x; raw[i * 2 + 1] = o.y }
                                 val arr = if (viewModel.ruler && raw.size >= 4) {
-                                    val (ex, ey) = Ruler.snapEnd(raw[0], raw[1], raw[raw.size - 2], raw[raw.size - 1])
+                                    val (ex, ey) = Ruler.snapEnd(raw[0], raw[1], raw[raw.size - 2], raw[raw.size - 1], viewModel.rulerSnap)
                                     floatArrayOf(raw[0], raw[1], ex, ey)
                                 } else BrushGeometry.stabilize(raw, viewModel.stabilizer)
                                 val shape = if (viewModel.autoShape && !viewModel.ruler && tool == EditorTool.PEN) ShapeRecognizer.recognize(arr) else null
@@ -405,7 +407,7 @@ fun EditorCanvas(
                 val rawLive = FloatArray(live.size * 2)
                 live.forEachIndexed { i, o -> rawLive[i * 2] = o.x; rawLive[i * 2 + 1] = o.y }
                 val arr = if (viewModel.ruler && rawLive.size >= 4) {
-                    val (ex, ey) = Ruler.snapEnd(rawLive[0], rawLive[1], rawLive[rawLive.size - 2], rawLive[rawLive.size - 1])
+                    val (ex, ey) = Ruler.snapEnd(rawLive[0], rawLive[1], rawLive[rawLive.size - 2], rawLive[rawLive.size - 1], viewModel.rulerSnap)
                     floatArrayOf(rawLive[0], rawLive[1], ex, ey)
                 } else BrushGeometry.stabilize(rawLive, viewModel.stabilizer)
                 val marker = tool == EditorTool.MARKER

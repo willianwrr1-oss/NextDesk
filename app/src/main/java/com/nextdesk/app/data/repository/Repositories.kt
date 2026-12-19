@@ -95,17 +95,28 @@ class CategoryRepository(private val dao: CategoryDao) {
     }
 }
 
+/** Formato das páginas novas. */
+class PageDefaults(val paper: String, val orientation: String, val background: String)
+
 /** Páginas de um caderno: mantém `position` contínuo (0, 1, 2...) em toda operação. */
 class NotebookPageRepository(
     private val pages: NotebookPageDao,
     private val elements: PageElementDao,
     private val notebooks: NotebookDao,
+    /** Papel, orientação e fundo das páginas novas (Configurações > Editor); nulo usa A4 em branco. */
+    private val defaults: (suspend () -> PageDefaults)? = null,
 ) {
     fun observe(notebookId: Long): Flow<List<NotebookPage>> = pages.observeByNotebook(notebookId)
 
     suspend fun add(notebookId: Long): Long {
         val position = (pages.maxPosition(notebookId) ?: -1) + 1
-        val id = pages.insert(NotebookPage(notebookId = notebookId, position = position))
+        val d = defaults?.invoke()
+        val id = pages.insert(
+            NotebookPage(
+                notebookId = notebookId, position = position,
+                paperSize = d?.paper ?: "A4", orientation = d?.orientation ?: "PORTRAIT", background = d?.background ?: "BLANK",
+            ),
+        )
         notebooks.touch(notebookId, System.currentTimeMillis())
         return id
     }

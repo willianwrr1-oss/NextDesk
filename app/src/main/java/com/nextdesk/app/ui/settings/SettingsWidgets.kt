@@ -50,3 +50,16 @@ fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit, hint
         Switch(checked = checked, onCheckedChange = onChange, enabled = enabled)
     }
 }
+
+/** Controle deslizante que só grava ao soltar, para não escrever nas preferências a cada pixel. */
+@Composable
+fun SliderRow(label: String, value: Float, range: ClosedFloatingPointRange<Float>, display: (Float) -> String, onDone: (Float) -> Unit) {
+    var local by androidx.compose.runtime.remember(value) { androidx.compose.runtime.mutableFloatStateOf(value) }
+    Column(Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(label, style = MaterialTheme.typography.bodyLarge)
+            Text(display(local), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        androidx.compose.material3.Slider(local, { local = it }, valueRange = range, onValueChangeFinished = { onDone(local) })
+    }
+}

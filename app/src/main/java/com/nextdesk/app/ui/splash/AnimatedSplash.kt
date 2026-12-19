@@ -38,10 +38,10 @@ import androidx.compose.ui.unit.sp
 import com.nextdesk.app.core.theme.NexusColors
 
 /** Duração total da abertura. Um toque na tela pula. */
-private const val SPLASH_MS = 1300
+private const val SPLASH_MS = 2400
 
 /**
- * Abertura rápida (~1,3 s), desenhada em vetor: o ícone surge com um leve crescimento, o N é traçado,
+ * Abertura (~2,4 s), desenhada em vetor: o ícone surge com um leve crescimento, o N é traçado,
  * um anel turquesa se expande e some, e o nome aparece. A tela do sistema fica só com o fundo azul,
  * então não há troca entre imagem e animação.
  * Geometria em coordenadas 0..100, igual ao ícone (brand/nexus-icon.svg).
@@ -58,7 +58,7 @@ fun AnimatedSplash(onFinished: () -> Unit) {
     val nT = smooth(phase(t, 0.12f, 0.45f))
     val ringT = phase(t, 0.15f, 0.75f)
     val nameT = smooth(phase(t, 0.35f, 0.55f))
-    val outT = smooth(phase(t, 0.86f, 1f))
+    val outT = smooth(phase(t, 0.90f, 1f))
 
     Box(
         Modifier

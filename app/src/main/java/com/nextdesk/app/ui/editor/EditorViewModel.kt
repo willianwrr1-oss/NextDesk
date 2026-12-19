@@ -82,6 +82,9 @@ class EditorViewModel(
     var eraserPartial by mutableStateOf(false)
     /** Régua: o traço sai reto, preso a ângulos de 15 graus. */
     var ruler by mutableStateOf(false)
+    var rulerSnap by mutableFloatStateOf(15f)
+    /** Botão lateral da caneta apaga. */
+    var spenEraser by mutableStateOf(true)
     /** Formas automáticas: linha, retângulo ou elipse desenhados à mão viram formas limpas. */
     var autoShape by mutableStateOf(false)
     var markerColor by mutableIntStateOf(0xFFFACC15.toInt())
@@ -129,6 +132,11 @@ class EditorViewModel(
             brush = BrushType.fromKey(prefs.penBrush)
             penColor = prefs.penColor
             stabilizer = prefs.stabilizer
+            eraserPartial = prefs.eraserPartial
+            eraserRadius = prefs.eraserRadius
+            autoShape = prefs.autoShape
+            rulerSnap = prefs.rulerSnap.toFloat()
+            spenEraser = prefs.spenEraser
             recentColors.clear(); recentColors.addAll(PenPreset.decodeColors(prefs.recentColors))
             presets.clear(); presets.addAll(PenPreset.decode(prefs.penPresets))
             toolbarBottom = prefs.toolbarBottom

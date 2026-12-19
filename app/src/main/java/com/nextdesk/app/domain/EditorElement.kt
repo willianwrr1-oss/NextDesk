@@ -22,7 +22,14 @@ class StrokeElement(
     val color: Int,
     val width: Float,
     val highlighter: Boolean,
-) : EditorElement()
+    /** Pincel do traço; traços antigos sem pincel usam esferográfica (ou marca-texto). */
+    val brush: BrushType = if (highlighter) BrushType.HIGHLIGHTER else BrushType.BALLPOINT,
+    /** Pressão da caneta (0 a 1) em cada ponto, ou nulo quando não houve pressão. */
+    val pressure: FloatArray? = null,
+) : EditorElement() {
+    /** Meia largura máxima do traço, para caixa de seleção e borda. */
+    val pad: Float get() = width * brush.extent / 2f
+}
 
 data class TextElement(
     override val id: Long, val x: Float, val y: Float,
@@ -129,7 +136,7 @@ fun EditorElement.fixedBox(): ElementBox? = when (this) {
             minY = min(minY, points[i + 1]); maxY = max(maxY, points[i + 1])
             i += 2
         }
-        val pad = width / 2f
+        val pad = pad
         ElementBox(minX - pad, minY - pad, maxX - minX + 2 * pad, maxY - minY + 2 * pad)
     }
     is ShapeElement -> ElementBox(min(x, x + w), min(y, y + h), abs(w), abs(h))
@@ -141,7 +148,7 @@ fun EditorElement.fixedBox(): ElementBox? = when (this) {
 }
 
 fun EditorElement.withId(newId: Long): EditorElement = when (this) {
-    is StrokeElement -> StrokeElement(newId, points.copyOf(), color, width, highlighter)
+    is StrokeElement -> StrokeElement(newId, points.copyOf(), color, width, highlighter, brush, pressure?.copyOf())
     is TextElement -> copy(id = newId)
     is ShapeElement -> copy(id = newId)
     is ImageElement -> copy(id = newId)
@@ -155,7 +162,7 @@ fun EditorElement.withId(newId: Long): EditorElement = when (this) {
 fun translated(e: EditorElement, dx: Float, dy: Float): EditorElement = when (e) {
     is StrokeElement -> StrokeElement(
         e.id, FloatArray(e.points.size) { i -> e.points[i] + if (i % 2 == 0) dx else dy },
-        e.color, e.width, e.highlighter,
+        e.color, e.width, e.highlighter, e.brush, e.pressure,
     )
     is TextElement -> e.copy(x = e.x + dx, y = e.y + dy)
     is ShapeElement -> e.copy(x = e.x + dx, y = e.y + dy)
@@ -176,14 +183,14 @@ fun resized(e: EditorElement, old: ElementBox, newW: Float, newH: Float): Editor
         is TextElement -> e.copy(fontSize = (e.fontSize * ratio).coerceIn(6f, 200f))
         is DateElement -> e.copy(fontSize = (e.fontSize * ratio).coerceIn(6f, 200f))
         is StrokeElement -> {
-            val pivotX = old.l + e.width / 2f
-            val pivotY = old.t + e.width / 2f
+            val pivotX = old.l + e.pad
+            val pivotY = old.t + e.pad
             StrokeElement(
                 e.id,
                 FloatArray(e.points.size) { i ->
                     if (i % 2 == 0) pivotX + (e.points[i] - pivotX) * ratio else pivotY + (e.points[i] - pivotY) * ratio
                 },
-                e.color, e.width, e.highlighter,
+                e.color, e.width, e.highlighter, e.brush, e.pressure,
             )
         }
         is ShapeElement -> e.copy(w = if (e.w < 0) -w else w, h = if (e.h < 0) -h else h)
@@ -223,6 +230,8 @@ object ElementCodec {
             is StrokeElement -> base.copy(type = TYPE_STROKE, payload = JSONObject().apply {
                 put("c", element.color); put("w", element.width.toDouble()); put("h", element.highlighter)
                 put("p", floats(element.points.toList()))
+                if (element.brush != BrushType.fromKey(null, element.highlighter)) put("b", element.brush.key)
+                element.pressure?.let { pr -> put("pr", JSONArray().also { arr -> pr.forEach { v -> arr.put(Math.round(v * 100f) / 100.0) } }) }
             }.toString())
             is TextElement -> base.copy(type = TYPE_TEXT, x = element.x, y = element.y, payload = JSONObject().apply {
                 put("t", element.text); put("s", element.fontSize.toDouble()); put("c", element.color)
@@ -274,7 +283,15 @@ object ElementCodec {
     fun fromEntity(entity: PageElement, id: Long): EditorElement? = runCatching {
         val j = JSONObject(entity.payload)
         when (entity.type) {
-            TYPE_STROKE -> StrokeElement(id, floatArray(j.getJSONArray("p")), j.getInt("c"), j.getDouble("w").toFloat(), j.optBoolean("h", false))
+            TYPE_STROKE -> {
+                val pts = floatArray(j.getJSONArray("p"))
+                val hl = j.optBoolean("h", false)
+                StrokeElement(
+                    id, pts, j.getInt("c"), j.getDouble("w").toFloat(), hl,
+                    BrushType.fromKey(j.optString("b", ""), hl),
+                    BrushGeometry.cleanPressure(j.optJSONArray("pr")?.let { floatArray(it) }, pts.size / 2),
+                )
+            }
             TYPE_TEXT -> TextElement(id, entity.x, entity.y, j.getString("t"), j.getDouble("s").toFloat(), j.getInt("c"))
             TYPE_SHAPE -> ShapeElement(
                 id, ShapeKind.valueOf(j.getString("k")), entity.x, entity.y, entity.width, entity.height,

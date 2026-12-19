@@ -44,6 +44,8 @@ import com.nextdesk.app.core.settings.MenuStyle
 import com.nextdesk.app.core.settings.ThemeMode
 import com.nextdesk.app.core.storage.formatBytes
 import com.nextdesk.app.core.theme.accentPreview
+import com.nextdesk.app.domain.BrushType
+import com.nextdesk.app.ui.editor.brushLabelRes
 import com.nextdesk.app.notifications.Notifications
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -101,6 +103,10 @@ fun AppearanceSection(prefs: AppPrefs, update: ((AppPrefs) -> AppPrefs) -> Unit)
         }
     }
     Hint(stringResource(R.string.settings_menu_style_hint))
+    SwitchRow(
+        stringResource(R.string.settings_splash), prefs.splash, { v -> update { it.copy(splash = v) } },
+        hint = stringResource(R.string.settings_splash_hint),
+    )
 
     GroupLabel(stringResource(R.string.settings_font_size))
     ChoiceChips(
@@ -156,16 +162,75 @@ fun AgendaSection(prefs: AppPrefs, update: ((AppPrefs) -> AppPrefs) -> Unit) {
 
 @Composable
 fun EditorSection(prefs: AppPrefs, update: ((AppPrefs) -> AppPrefs) -> Unit) {
-    GroupLabel(stringResource(R.string.settings_pen_width))
+    GroupLabel(stringResource(R.string.settings_pen_group))
+    Text(stringResource(R.string.settings_default_brush), style = MaterialTheme.typography.bodyLarge)
     ChoiceChips(
-        listOf(
-            1.5f to stringResource(R.string.pen_thin), 2.5f to stringResource(R.string.pen_medium), 4f to stringResource(R.string.pen_thick),
-        ),
-        selected = prefs.penWidth, onSelect = { v -> update { it.copy(penWidth = v) } },
+        BrushType.penBrushes.map { it.key to stringResource(brushLabelRes(it)) },
+        selected = prefs.penBrush, onSelect = { v -> update { it.copy(penBrush = v) } },
+    )
+    SliderRow(
+        stringResource(R.string.settings_pen_width), prefs.penWidth, 0.5f..24f, { "%.1f".format(it) },
+    ) { v -> update { it.copy(penWidth = v) } }
+    SliderRow(
+        stringResource(R.string.pen_stabilizer), prefs.stabilizer, 0f..1f, { "${(it * 100).toInt()}%" },
+    ) { v -> update { it.copy(stabilizer = v) } }
+    Text(stringResource(R.string.settings_input_mode), style = MaterialTheme.typography.bodyLarge)
+    ChoiceChips(
+        listOf(true to stringResource(R.string.input_pen_only), false to stringResource(R.string.input_pen_finger)),
+        selected = prefs.penOnly, onSelect = { v -> update { it.copy(penOnly = v) } },
+    )
+    Hint(stringResource(R.string.settings_pen_only_hint))
+    SwitchRow(
+        stringResource(R.string.settings_spen_eraser), prefs.spenEraser, { v -> update { it.copy(spenEraser = v) } },
+        hint = stringResource(R.string.settings_spen_eraser_hint),
+    )
+
+    GroupLabel(stringResource(R.string.settings_tools_group))
+    Text(stringResource(R.string.settings_eraser_mode), style = MaterialTheme.typography.bodyLarge)
+    ChoiceChips(
+        listOf(false to stringResource(R.string.eraser_stroke), true to stringResource(R.string.eraser_partial)),
+        selected = prefs.eraserPartial, onSelect = { v -> update { it.copy(eraserPartial = v) } },
+    )
+    SliderRow(
+        stringResource(R.string.settings_eraser_size), prefs.eraserRadius, 6f..40f, { "%.0f".format(it) },
+    ) { v -> update { it.copy(eraserRadius = v) } }
+    Text(stringResource(R.string.settings_ruler_snap), style = MaterialTheme.typography.bodyLarge)
+    ChoiceChips(
+        listOf(5 to "5°", 15 to "15°", 45 to "45°"),
+        selected = prefs.rulerSnap, onSelect = { v -> update { it.copy(rulerSnap = v) } },
     )
     SwitchRow(
-        stringResource(R.string.settings_pen_only), prefs.penOnly, { v -> update { it.copy(penOnly = v) } },
-        hint = stringResource(R.string.settings_pen_only_hint),
+        stringResource(R.string.tool_autoshape), prefs.autoShape, { v -> update { it.copy(autoShape = v) } },
+        hint = stringResource(R.string.settings_autoshape_hint),
+    )
+    Text(stringResource(R.string.settings_toolbar_pos), style = MaterialTheme.typography.bodyLarge)
+    ChoiceChips(
+        listOf(false to stringResource(R.string.toolbar_top), true to stringResource(R.string.toolbar_bottom)),
+        selected = prefs.toolbarBottom, onSelect = { v -> update { it.copy(toolbarBottom = v) } },
+    )
+
+    GroupLabel(stringResource(R.string.settings_pages_group))
+    Text(stringResource(R.string.settings_default_paper), style = MaterialTheme.typography.bodyLarge)
+    ChoiceChips(
+        listOf(
+            "A4" to stringResource(R.string.paper_a4), "A3" to stringResource(R.string.paper_a3),
+            "A5" to stringResource(R.string.paper_a5), "LETTER" to stringResource(R.string.paper_letter),
+        ),
+        selected = prefs.defPaper, onSelect = { v -> update { it.copy(defPaper = v) } },
+    )
+    ChoiceChips(
+        listOf(
+            "PORTRAIT" to stringResource(R.string.orientation_portrait), "LANDSCAPE" to stringResource(R.string.orientation_landscape),
+        ),
+        selected = prefs.defOrientation, onSelect = { v -> update { it.copy(defOrientation = v) } },
+    )
+    Text(stringResource(R.string.settings_default_bg), style = MaterialTheme.typography.bodyLarge)
+    ChoiceChips(
+        listOf(
+            "BLANK" to stringResource(R.string.bg_blank), "RULED" to stringResource(R.string.bg_ruled),
+            "GRID" to stringResource(R.string.bg_grid), "DOTTED" to stringResource(R.string.bg_dotted),
+        ),
+        selected = prefs.defBackground, onSelect = { v -> update { it.copy(defBackground = v) } },
     )
     Hint(stringResource(R.string.settings_editor_note))
 }

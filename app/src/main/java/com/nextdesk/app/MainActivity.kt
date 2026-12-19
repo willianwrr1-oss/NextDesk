@@ -69,7 +69,7 @@ class MainActivity : FragmentActivity() {
                                 onBiometric = askBiometric,
                             )
                         }
-                        if (showSplash) AnimatedSplash(onFinished = { showSplash = false })
+                        if (showSplash && prefs.splash) AnimatedSplash(onFinished = { showSplash = false })
                     }
                 }
                 // Sem senha o app nasce destravado; assim, ao ativar a senha, a tela não bloqueia na hora.

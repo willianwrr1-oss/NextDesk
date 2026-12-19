@@ -39,7 +39,10 @@ class AppContainer(context: Context) {
     val agendaRepository: AgendaRepository by lazy { AgendaRepository(database.agendaEventDao(), reminderManager) }
     val categoryRepository: CategoryRepository by lazy { CategoryRepository(database.categoryDao()) }
     val pageRepository: NotebookPageRepository by lazy {
-        NotebookPageRepository(database.notebookPageDao(), database.pageElementDao(), database.notebookDao())
+        NotebookPageRepository(database.notebookPageDao(), database.pageElementDao(), database.notebookDao()) {
+            val p = settingsRepository.current()
+            com.nextdesk.app.data.repository.PageDefaults(p.defPaper, p.defOrientation, p.defBackground)
+        }
     }
     val pageContentRepository: PageContentRepository by lazy {
         PageContentRepository(database, database.notebookPageDao(), database.pageElementDao(), database.notebookDao())

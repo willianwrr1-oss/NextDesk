@@ -281,7 +281,7 @@
     <string name="pen_thick">Grossa</string>
     <string name="settings_pen_only">Só a caneta desenha</string>
     <string name="settings_pen_only_hint">O dedo só move e dá zoom na página (rejeição de palma). Vale ao abrir uma página.</string>
-    <string name="settings_editor_note">Cor, marcador, borracha e formas continuam na barra do editor. O fundo (pauta, quadriculado, pontilhado) é escolhido em cada página.</string>
+    <string name="settings_editor_note">Cor, marcador e formas continuam na barra do editor. Papel e fundo valem para páginas novas; cada página pode mudar os seus no editor.</string>
     <string name="storage_loading">Calculando…</string>
     <string name="storage_database">Banco de dados</string>
     <string name="storage_images">Imagens das páginas</string>
@@ -366,6 +366,7 @@
         <item>1.5.0: Visual estilo Samsung Notes: cartões coloridos, cantos arredondados e novas paletas.</item>
         <item>1.6.0: Mais pincéis (aquarela, neon, giz, spray), cor livre com opacidade, estabilizador e canetas favoritas.</item>
         <item>1.7.0: Borracha parcial, régua, formas automáticas, copiar/recortar/colar e ordem dos elementos.</item>
+        <item>1.8.0: Configurações completas do editor, botão da S Pen como borracha e abertura mais longa.</item>
         <item>1.2.0: Tela Documentos com busca, favoritos e PDF; chave fixa de assinatura para atualizar sem desinstalar.</item>
         <item>1.1.2: Abertura animada rápida (pulso), de cerca de 1,3 s.</item>
         <item>1.1.1: Abertura animada contínua e texto do módulo Documentos corrigido.</item>
@@ -418,4 +419,22 @@
     <string name="editor_paste">Colar</string>
     <string name="editor_to_front">Trazer para frente</string>
     <string name="editor_to_back">Enviar para trás</string>
+    <string name="settings_pen_group">Caneta</string>
+    <string name="settings_default_brush">Pincel inicial</string>
+    <string name="settings_input_mode">Modo de entrada</string>
+    <string name="settings_spen_eraser">Botão da caneta apaga</string>
+    <string name="settings_spen_eraser_hint">Segurando o botão lateral da S Pen, a caneta vira borracha enquanto você escreve.</string>
+    <string name="settings_tools_group">Ferramentas</string>
+    <string name="settings_eraser_mode">Borracha</string>
+    <string name="settings_eraser_size">Tamanho da borracha</string>
+    <string name="settings_ruler_snap">Régua: prender em ângulos de</string>
+    <string name="settings_autoshape_hint">Linha, retângulo e elipse desenhados à mão viram formas limpas.</string>
+    <string name="settings_toolbar_pos">Posição da barra de ferramentas</string>
+    <string name="toolbar_top">Em cima</string>
+    <string name="toolbar_bottom">Embaixo</string>
+    <string name="settings_pages_group">Páginas novas</string>
+    <string name="settings_default_paper">Papel e orientação</string>
+    <string name="settings_default_bg">Fundo</string>
+    <string name="settings_splash">Animação de abertura</string>
+    <string name="settings_splash_hint">Mostra a animação do logotipo ao abrir o app. Um toque na tela pula.</string>
 </resources>

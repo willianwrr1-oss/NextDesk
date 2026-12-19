@@ -1,8 +1,3 @@
-NextDesk 1.7.0 - somente os arquivos alterados desde a 1.6.0
-Copie as pastas sobre o projeto, mantendo os caminhos.
-
-- EditorTools.kt (novo): borracha parcial, régua e reconhecimento de formas
-- EditorViewModel.kt: borracha parcial, copiar/recortar/colar, ordem dos elementos
-- EditorCanvas.kt: régua, formas automáticas e trilha da borracha
-- EditorScreen.kt: botões e opções novas na barra e na seleção
-- EditorToolsTest.kt (novo), strings.xml, build.gradle.kts (1.7.0), README.md
+NextDesk 1.8.0 - pacote ACUMULADO: todos os arquivos alterados desde a 1.3.0
+Use este pacote no lugar dos pacotes 1.4.0 a 1.8.0. Copie as pastas sobre o projeto, mantendo os caminhos.
+(Corrige o erro de build "Unresolved reference 'brush'/'pressure'/'pad': faltava o EditorElement.kt da 1.4.0.)
