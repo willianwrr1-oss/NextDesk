@@ -1,3 +1,6 @@
-NextDesk 1.8.0 - pacote ACUMULADO: todos os arquivos alterados desde a 1.3.0
-Use este pacote no lugar dos pacotes 1.4.0 a 1.8.0. Copie as pastas sobre o projeto, mantendo os caminhos.
-(Corrige o erro de build "Unresolved reference 'brush'/'pressure'/'pad': faltava o EditorElement.kt da 1.4.0.)
+NextDesk 1.8.1 - somente os arquivos alterados desde a 1.8.0 (pacote acumulado)
+Copie as pastas sobre o projeto, mantendo os caminhos.
+
+- EditorCanvas.kt: faltava importar isSecondaryPressed (botão da S Pen)
+- SettingsWidgets.kt: faltavam importar getValue/setValue no controle deslizante
+- build.gradle.kts (1.8.1), README.md
