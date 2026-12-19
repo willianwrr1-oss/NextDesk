@@ -365,6 +365,7 @@
         <item>1.4.0: Pincéis e caligrafia, modo só caneta ou caneta + dedo, barra de ferramentas em duas linhas e móvel.</item>
         <item>1.5.0: Visual estilo Samsung Notes: cartões coloridos, cantos arredondados e novas paletas.</item>
         <item>1.6.0: Mais pincéis (aquarela, neon, giz, spray), cor livre com opacidade, estabilizador e canetas favoritas.</item>
+        <item>1.7.0: Borracha parcial, régua, formas automáticas, copiar/recortar/colar e ordem dos elementos.</item>
         <item>1.2.0: Tela Documentos com busca, favoritos e PDF; chave fixa de assinatura para atualizar sem desinstalar.</item>
         <item>1.1.2: Abertura animada rápida (pulso), de cerca de 1,3 s.</item>
         <item>1.1.1: Abertura animada contínua e texto do módulo Documentos corrigido.</item>
@@ -408,4 +409,13 @@
     <string name="pen_save_current">Salvar caneta atual</string>
     <string name="pen_stabilizer">Suavizar</string>
     <string name="pen_width_short">Espessura</string>
+    <string name="eraser_stroke">Traço inteiro</string>
+    <string name="eraser_partial">Parcial</string>
+    <string name="tool_ruler">Régua</string>
+    <string name="tool_autoshape">Formas automáticas</string>
+    <string name="editor_copy">Copiar</string>
+    <string name="editor_cut">Recortar</string>
+    <string name="editor_paste">Colar</string>
+    <string name="editor_to_front">Trazer para frente</string>
+    <string name="editor_to_back">Enviar para trás</string>
 </resources>

@@ -36,7 +36,12 @@ import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.ContentCut
+import androidx.compose.material.icons.filled.ControlPointDuplicate
+import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.FlipToBack
+import androidx.compose.material.icons.filled.FlipToFront
 import androidx.compose.material.icons.filled.FitScreen
 import androidx.compose.material.icons.filled.Gesture
 import androidx.compose.material.icons.filled.GridOn
@@ -201,8 +206,12 @@ fun EditorScreen(
                                 }
                             }) { Icon(Icons.Filled.Edit, stringResource(R.string.action_edit)) }
                         }
+                        IconButton(onClick = viewModel::copySelected) { Icon(Icons.Filled.ContentCopy, stringResource(R.string.editor_copy)) }
+                        IconButton(onClick = viewModel::cutSelected) { Icon(Icons.Filled.ContentCut, stringResource(R.string.editor_cut)) }
+                        IconButton(onClick = { viewModel.bringToFront(selected.id) }) { Icon(Icons.Filled.FlipToFront, stringResource(R.string.editor_to_front)) }
+                        IconButton(onClick = { viewModel.sendToBack(selected.id) }) { Icon(Icons.Filled.FlipToBack, stringResource(R.string.editor_to_back)) }
                         IconButton(onClick = { viewModel.duplicate(selected.id) }) {
-                            Icon(Icons.Filled.ContentCopy, stringResource(R.string.editor_duplicate))
+                            Icon(Icons.Filled.ControlPointDuplicate, stringResource(R.string.editor_duplicate))
                         }
                         IconButton(onClick = { viewModel.remove(setOf(selected.id)) }) {
                             Icon(Icons.Filled.Delete, stringResource(R.string.action_delete))
@@ -482,14 +491,24 @@ private fun EditorToolbar(
                         valueRange = 0f..1f, modifier = Modifier.width(100.dp),
                     )
                     PenPresets(vm)
+                    FilterChip(selected = vm.ruler, onClick = { vm.ruler = !vm.ruler }, label = { Text(stringResource(R.string.tool_ruler)) })
+                    FilterChip(selected = vm.autoShape, onClick = { vm.autoShape = !vm.autoShape }, label = { Text(stringResource(R.string.tool_autoshape)) })
                 }
                 EditorTool.MARKER -> {
                     listOf(0xFFFACC15, 0xFF4ADE80, 0xFF38BDF8, 0xFFF472B6, 0xFFFB923C).map { it.toInt() }
                         .forEach { c -> ColorDot(c, c == vm.markerColor) { vm.markerColor = c } }
                     Slider(vm.markerWidth, { vm.markerWidth = it }, valueRange = 10f..36f, modifier = Modifier.width(120.dp))
                 }
-                EditorTool.ERASER ->
+                EditorTool.ERASER -> {
+                    FilterChip(selected = !vm.eraserPartial, onClick = { vm.eraserPartial = false }, label = { Text(stringResource(R.string.eraser_stroke)) })
+                    FilterChip(selected = vm.eraserPartial, onClick = { vm.eraserPartial = true }, label = { Text(stringResource(R.string.eraser_partial)) })
                     Slider(vm.eraserRadius, { vm.eraserRadius = it }, valueRange = 6f..40f, modifier = Modifier.width(140.dp))
+                }
+                EditorTool.SELECT -> {
+                    IconButton(enabled = EditorClipboard.items.isNotEmpty(), onClick = vm::paste) {
+                        Icon(Icons.Filled.ContentPaste, stringResource(R.string.editor_paste))
+                    }
+                }
                 EditorTool.SHAPE -> {
                     listOf(
                         ShapeKind.RECT to R.string.shape_rect, ShapeKind.ELLIPSE to R.string.shape_ellipse,

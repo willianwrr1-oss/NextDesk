@@ -57,6 +57,8 @@ import com.nextdesk.app.domain.ShapeKind
 import com.nextdesk.app.domain.SignatureElement
 import com.nextdesk.app.domain.BrushGeometry
 import com.nextdesk.app.domain.BrushType
+import com.nextdesk.app.domain.Ruler
+import com.nextdesk.app.domain.ShapeRecognizer
 import com.nextdesk.app.domain.StrokeElement
 import com.nextdesk.app.domain.TableElement
 import com.nextdesk.app.domain.TextElement
@@ -182,6 +184,7 @@ fun EditorCanvas(
     val live = remember { mutableStateListOf<Offset>() }
     val livePressure = remember { mutableStateListOf<Float>() }
     val erasing = remember { mutableStateListOf<Long>() }
+    val eraseTrail = remember { mutableStateListOf<Offset>() }
     var dragDelta by remember { mutableStateOf(Offset.Zero) }
     var resizePreview by remember { mutableStateOf<EditorElement?>(null) }
     var shapeStart by remember { mutableStateOf<Offset?>(null) }
@@ -251,6 +254,7 @@ fun EditorCanvas(
                     fun eraseAt(screen: Offset) {
                         val p = viewport.toPage(screen)
                         val r = viewModel.eraserRadius / viewport.scale * 2f
+                        if (viewModel.eraserPartial) { eraseTrail.add(p); return }
                         elements.forEach { e -> if (e.id !in erasing && elementHit(e, p, r)) erasing.add(e.id) }
                     }
 
@@ -277,7 +281,7 @@ fun EditorCanvas(
                         if (pressed >= 2) {
                             if (!multi) {
                                 multi = true
-                                live.clear(); livePressure.clear(); erasing.clear(); dragDelta = Offset.Zero
+                                live.clear(); livePressure.clear(); erasing.clear(); eraseTrail.clear(); dragDelta = Offset.Zero
                                 resizePreview = null; shapeStart = null; shapeEnd = null
                             }
                             viewport.transform(event.calculateZoom(), event.calculatePan(), event.calculateCentroid())
@@ -313,10 +317,21 @@ fun EditorCanvas(
                             drawing && live.isNotEmpty() -> {
                                 val raw = FloatArray(live.size * 2)
                                 live.forEachIndexed { i, o -> raw[i * 2] = o.x; raw[i * 2 + 1] = o.y }
-                                val arr = BrushGeometry.stabilize(raw, viewModel.stabilizer)
-                                viewModel.addStroke(arr, tool == EditorTool.MARKER, if (down.type == PointerType.Stylus) livePressure.toFloatArray() else null)
+                                val arr = if (viewModel.ruler && raw.size >= 4) {
+                                    val (ex, ey) = Ruler.snapEnd(raw[0], raw[1], raw[raw.size - 2], raw[raw.size - 1])
+                                    floatArrayOf(raw[0], raw[1], ex, ey)
+                                } else BrushGeometry.stabilize(raw, viewModel.stabilizer)
+                                val shape = if (viewModel.autoShape && !viewModel.ruler && tool == EditorTool.PEN) ShapeRecognizer.recognize(arr) else null
+                                if (shape != null) viewModel.addShape(shape.kind, shape.x0, shape.y0, shape.x1, shape.y1)
+                                else viewModel.addStroke(arr, tool == EditorTool.MARKER, if (down.type == PointerType.Stylus) livePressure.toFloatArray() else null)
                             }
-                            erasingTool -> viewModel.remove(erasing.toSet())
+                            erasingTool -> {
+                                if (viewModel.eraserPartial) {
+                                    val trail = FloatArray(eraseTrail.size * 2)
+                                    eraseTrail.forEachIndexed { i, o -> trail[i * 2] = o.x; trail[i * 2 + 1] = o.y }
+                                    viewModel.eraseParts(trail, viewModel.eraserRadius / viewport.scale * 2f)
+                                } else viewModel.remove(erasing.toSet())
+                            }
                             shaping -> {
                                 val a = shapeStart
                                 val b = shapeEnd
@@ -342,7 +357,7 @@ fun EditorCanvas(
                             }
                         }
                     }
-                    live.clear(); livePressure.clear(); erasing.clear(); dragDelta = Offset.Zero
+                    live.clear(); livePressure.clear(); erasing.clear(); eraseTrail.clear(); dragDelta = Offset.Zero
                     resizePreview = null; shapeStart = null; shapeEnd = null
                 }
             },
@@ -381,10 +396,18 @@ fun EditorCanvas(
                 }
             }
 
+            if (eraseTrail.isNotEmpty()) {
+                val er = viewModel.eraserRadius / viewport.scale * 2f
+                eraseTrail.forEach { drawCircle(Color(0x33808080), er, it) }
+            }
+
             if (live.isNotEmpty()) {
                 val rawLive = FloatArray(live.size * 2)
                 live.forEachIndexed { i, o -> rawLive[i * 2] = o.x; rawLive[i * 2 + 1] = o.y }
-                val arr = BrushGeometry.stabilize(rawLive, viewModel.stabilizer)
+                val arr = if (viewModel.ruler && rawLive.size >= 4) {
+                    val (ex, ey) = Ruler.snapEnd(rawLive[0], rawLive[1], rawLive[rawLive.size - 2], rawLive[rawLive.size - 1])
+                    floatArrayOf(rawLive[0], rawLive[1], ex, ey)
+                } else BrushGeometry.stabilize(rawLive, viewModel.stabilizer)
                 val marker = tool == EditorTool.MARKER
                 val pr = if (livePressure.size == live.size) livePressure.toFloatArray() else null
                 drawStrokeShape(

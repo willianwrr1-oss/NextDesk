@@ -31,6 +31,7 @@ import com.nextdesk.app.domain.SignatureElement
 import com.nextdesk.app.domain.BrushGeometry
 import com.nextdesk.app.domain.BrushType
 import com.nextdesk.app.domain.PenPreset
+import com.nextdesk.app.domain.StrokeEraser
 import com.nextdesk.app.domain.StrokeElement
 import com.nextdesk.app.domain.TableElement
 import com.nextdesk.app.domain.TextElement
@@ -49,6 +50,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+
+/** Área de transferência do editor, compartilhada entre páginas. */
+object EditorClipboard { var items: List<EditorElement> = emptyList() }
 
 enum class EditorTool { PEN, MARKER, ERASER, TEXT, SHAPE, SELECT }
 
@@ -74,6 +78,12 @@ class EditorViewModel(
     var stabilizer by mutableFloatStateOf(0.2f)
     val recentColors = mutableStateListOf<Int>()
     val presets = mutableStateListOf<PenPreset>()
+    /** Borracha parcial: apaga só o pedaço do traço tocado. */
+    var eraserPartial by mutableStateOf(false)
+    /** Régua: o traço sai reto, preso a ângulos de 15 graus. */
+    var ruler by mutableStateOf(false)
+    /** Formas automáticas: linha, retângulo ou elipse desenhados à mão viram formas limpas. */
+    var autoShape by mutableStateOf(false)
     var markerColor by mutableIntStateOf(0xFFFACC15.toInt())
     var penWidth by mutableFloatStateOf(2.5f)
     var markerWidth by mutableFloatStateOf(18f)
@@ -230,6 +240,55 @@ class EditorViewModel(
         val copy = translated(original, 16f, 16f).withId(nextId++)
         commit(_elements.value + copy)
         selectedId = copy.id
+    }
+
+    /** Borracha parcial: corta os traços ao longo de [trail] (x, y, x, y...) em coordenadas da página. */
+    fun eraseParts(trail: FloatArray, radius: Float) {
+        if (trail.isEmpty()) return
+        var changed = false
+        val out = ArrayList<EditorElement>()
+        _elements.value.forEach { e ->
+            if (e !is StrokeElement) { out.add(e); return@forEach }
+            val pieces = StrokeEraser.cut(e.points, e.pressure, trail, radius)
+            if (pieces.size == 1 && pieces[0].points === e.points) { out.add(e); return@forEach }
+            changed = true
+            pieces.forEachIndexed { i, piece ->
+                val id = if (i == 0) e.id else nextId++
+                out.add(StrokeElement(id, piece.points, e.color, e.width, e.highlighter, e.brush, piece.pressure))
+            }
+        }
+        if (changed) commit(out)
+    }
+
+    fun copySelected() {
+        val e = _elements.value.firstOrNull { it.id == selectedId } ?: return
+        EditorClipboard.items = listOf(e)
+    }
+
+    fun cutSelected() {
+        val id = selectedId ?: return
+        copySelected()
+        remove(setOf(id))
+    }
+
+    fun paste() {
+        val first = EditorClipboard.items.firstOrNull() ?: return
+        val copy = translated(first, 24f, 24f).withId(nextId++)
+        EditorClipboard.items = listOf(copy)
+        commit(_elements.value + copy)
+        selectedId = copy.id
+    }
+
+    fun bringToFront(id: Long) {
+        val e = _elements.value.firstOrNull { it.id == id } ?: return
+        if (_elements.value.last().id == id) return
+        commit(_elements.value.filter { it.id != id } + e)
+    }
+
+    fun sendToBack(id: Long) {
+        val e = _elements.value.firstOrNull { it.id == id } ?: return
+        if (_elements.value.first().id == id) return
+        commit(listOf(e) + _elements.value.filter { it.id != id })
     }
 
     fun addShape(kind: ShapeKind, x0: Float, y0: Float, x1: Float, y1: Float) {

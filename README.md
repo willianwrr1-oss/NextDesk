@@ -4,7 +4,7 @@ Aplicativo Android de agenda, produtividade e cadernos digitais para tablets (10
 com biblioteca de templates empresariais, editor de páginas, exportação em PDF, backup local
 e funcionamento 100% offline. Sem login, sem servidor, sem nuvem.
 
-**Estado atual: v1.6.0** (as 10 fases concluídas, mais 8 templates novos): todas as 10 fases do plano concluídas. Veja `docs/TESTES.md` para o que foi testado de verdade e o que ainda depende de teste no aparelho.
+**Estado atual: v1.7.0** (as 10 fases concluídas, mais 8 templates novos): todas as 10 fases do plano concluídas. Veja `docs/TESTES.md` para o que foi testado de verdade e o que ainda depende de teste no aparelho.
 
 ## Requisitos
 - Android 10 (API 29) ou superior; foco em tablets.
@@ -76,3 +76,4 @@ Copie o APK para o tablet, abra e permita a instalação de fontes desconhecidas
 - **1.4.0**: editor com 6 pincéis (esferográfica, tinteiro, pincel, caligrafia de pena chata, lápis, ponta porosa) mais marca-texto, pressão da caneta, modo "Só caneta" ou "Caneta + dedo", e barra de ferramentas em duas linhas que pode ficar em cima ou embaixo.
 - **1.5.0**: visual estilo Samsung Notes: cantos mais arredondados, início com cartão em degradê (próximo compromisso), atalhos e cadernos em cartões pastel, capas em degradê e 4 paletas novas (Aurora, Oceano, Sunset, Rosa).
 - **1.6.0**: canetas completas: 10 pincéis (novos: aquarela, neon, giz de cera, spray), seletor de cor livre com opacidade, hexadecimal e cores recentes, espessura de 0,5 a 24, estabilizador de traço e canetas favoritas.
+- **1.7.0**: ferramentas do editor: borracha parcial (corta só o pedaço tocado), régua (traço reto preso a 15 graus), formas automáticas (linha, retângulo e elipse à mão viram formas limpas), copiar, recortar e colar (também entre páginas) e trazer para frente ou enviar para trás.

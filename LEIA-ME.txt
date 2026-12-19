@@ -1,9 +1,8 @@
-NextDesk 1.6.0 - somente os arquivos alterados desde a 1.5.0
+NextDesk 1.7.0 - somente os arquivos alterados desde a 1.6.0
 Copie as pastas sobre o projeto, mantendo os caminhos.
 
-- Brushes.kt: 4 pincéis novos (aquarela, neon, giz de cera, spray), estabilizador, cores HSV, canetas favoritas
-- PenPanel.kt (novo): seletor de cor livre e menu de canetas favoritas
-- EditorScreen.kt, EditorCanvas.kt, EditorViewModel.kt: opções da caneta, estabilizador, desenho dos pincéis novos
-- PdfPageRenderer.kt: os pincéis novos no PDF
-- SettingsRepository.kt: guarda cor, cores recentes, favoritas e estabilizador
-- BrushGeometryTest.kt, strings.xml, build.gradle.kts (1.6.0), README.md
+- EditorTools.kt (novo): borracha parcial, régua e reconhecimento de formas
+- EditorViewModel.kt: borracha parcial, copiar/recortar/colar, ordem dos elementos
+- EditorCanvas.kt: régua, formas automáticas e trilha da borracha
+- EditorScreen.kt: botões e opções novas na barra e na seleção
+- EditorToolsTest.kt (novo), strings.xml, build.gradle.kts (1.7.0), README.md
