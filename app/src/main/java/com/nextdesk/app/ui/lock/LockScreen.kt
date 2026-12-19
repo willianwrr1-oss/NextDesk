@@ -98,5 +98,3 @@ fun LockScreen(
         }
     }
 }
-
-private fun Modifier.padding(16.dp): Modifier = this.then(Modifier.padding(16.dp))
