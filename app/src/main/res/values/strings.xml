@@ -1,0 +1,361 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">NextDesk</string>
+    <string name="menu_open">Abrir menu</string>
+
+    <string name="nav_home">Início</string>
+    <string name="nav_agenda">Agenda</string>
+    <string name="nav_notebooks">Meus cadernos</string>
+    <string name="nav_templates">Biblioteca de templates</string>
+    <string name="nav_tasks">Tarefas e atividades</string>
+    <string name="nav_documents">Documentos</string>
+    <string name="nav_favorites">Favoritos</string>
+    <string name="nav_search">Pesquisa</string>
+    <string name="nav_settings">Configurações</string>
+
+    <string name="placeholder_phase">Este módulo será construído na Fase %1$d do projeto.</string>
+
+    <string name="dashboard_search_hint">Pesquisar cadernos, compromissos, tarefas e documentos</string>
+    <string name="dashboard_today">Compromissos do dia</string>
+    <string name="dashboard_tasks">Tarefas pendentes</string>
+    <string name="dashboard_recent_notebooks">Cadernos recentes</string>
+    <string name="empty_section">Nada por aqui ainda.</string>
+    <string name="quick_new_notebook">Novo caderno</string>
+    <string name="quick_new_event">Novo compromisso</string>
+    <string name="quick_new_task">Nova tarefa</string>
+    <string name="quick_templates">Templates</string>
+
+    <string name="settings_appearance">Aparência</string>
+    <string name="settings_theme">Tema</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Escuro</string>
+    <string name="theme_system">Automático (segue o sistema)</string>
+    <string name="settings_version">Versão %1$s</string>
+
+    <string name="action_save">Salvar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_delete">Excluir</string>
+    <string name="action_edit">Editar</string>
+    <string name="action_ok">OK</string>
+    <string name="action_back">Voltar</string>
+    <string name="action_favorite">Favoritar</string>
+    <string name="none">Nenhum</string>
+    <string name="field_name">Nome</string>
+    <string name="field_title">Título</string>
+    <string name="field_description">Descrição</string>
+    <string name="field_folder">Pasta</string>
+    <string name="field_cover">Cor da capa</string>
+    <string name="field_category">Categoria</string>
+
+    <string name="notebooks_search">Pesquisar cadernos</string>
+    <string name="notebooks_empty">Nenhum caderno ainda. Toque em + para criar o primeiro.</string>
+    <string name="notebooks_no_folder">Sem pasta</string>
+    <string name="notebooks_new">Novo caderno</string>
+    <string name="notebooks_edit">Editar caderno</string>
+    <string name="notebooks_delete_title">Excluir caderno?</string>
+    <string name="notebooks_delete_text">O caderno \"%1$s\" e todas as suas páginas serão excluídos. Esta ação não pode ser desfeita.</string>
+    <string name="favorites_empty">Você ainda não favoritou nenhum caderno.</string>
+
+    <string name="pages_add">Nova página</string>
+    <string name="pages_item">Página %1$d</string>
+    <string name="pages_move_up">Mover para cima</string>
+    <string name="pages_move_down">Mover para baixo</string>
+    <string name="pages_duplicate">Duplicar página</string>
+    <string name="pages_delete_title">Excluir página?</string>
+    <string name="pages_delete_text">A página e o conteúdo dela serão excluídos. Esta ação não pode ser desfeita.</string>
+    <string name="orientation_portrait">Retrato</string>
+    <string name="orientation_landscape">Paisagem</string>
+
+    <string name="agenda_month">Mês</string>
+    <string name="agenda_week">Semana</string>
+    <string name="agenda_day">Dia</string>
+    <string name="agenda_today">Hoje</string>
+    <string name="agenda_previous">Período anterior</string>
+    <string name="agenda_next">Próximo período</string>
+    <string name="agenda_no_events">Nenhum compromisso.</string>
+    <string name="event_new">Novo compromisso</string>
+    <string name="event_edit">Editar compromisso</string>
+    <string name="event_all_day">Dia inteiro</string>
+    <string name="event_start">Início (HH:mm)</string>
+    <string name="event_end">Fim (HH:mm)</string>
+    <string name="event_notebook">Caderno associado</string>
+    <string name="event_error_time">Use o formato HH:mm, por exemplo 09:30.</string>
+    <string name="event_error_order">O fim precisa ser depois do início.</string>
+
+    <string name="tool_pen">Caneta</string>
+    <string name="tool_marker">Marca-texto</string>
+    <string name="tool_eraser">Borracha</string>
+    <string name="tool_text">Texto</string>
+    <string name="tool_select">Selecionar e mover</string>
+    <string name="editor_undo">Desfazer</string>
+    <string name="editor_redo">Refazer</string>
+    <string name="editor_fit">Ajustar à tela</string>
+    <string name="editor_pen_only">Só a caneta desenha</string>
+    <string name="editor_background">Fundo da página</string>
+    <string name="editor_prev_page">Página anterior</string>
+    <string name="editor_next_page">Próxima página</string>
+    <string name="editor_page_of">%1$d de %2$d</string>
+    <string name="editor_saving">Salvando…</string>
+    <string name="editor_new_text">Novo texto</string>
+    <string name="editor_edit_text">Editar texto</string>
+    <string name="editor_font_size">Tamanho da letra: %1$d</string>
+    <string name="editor_color">Cor</string>
+    <string name="bg_blank">Em branco</string>
+    <string name="bg_ruled">Pautado</string>
+    <string name="bg_grid">Quadriculado</string>
+    <string name="bg_dotted">Pontilhado</string>
+
+    <string name="tool_shape">Formas</string>
+    <string name="editor_insert">Inserir</string>
+    <string name="insert_table">Tabela</string>
+    <string name="insert_gallery">Imagem da galeria</string>
+    <string name="insert_camera">Tirar foto</string>
+    <string name="insert_checklist">Checklist</string>
+    <string name="insert_signature">Assinatura</string>
+    <string name="insert_date">Campo de data</string>
+    <string name="insert_header">Cabeçalho</string>
+    <string name="insert_footer">Rodapé</string>
+    <string name="shape_rect">Retângulo</string>
+    <string name="shape_ellipse">Elipse</string>
+    <string name="shape_line">Linha</string>
+    <string name="shape_arrow">Seta</string>
+    <string name="shape_filled">Preencher</string>
+    <string name="editor_duplicate">Duplicar</string>
+    <string name="editor_paper">Papel e orientação</string>
+    <string name="paper_a4">A4</string>
+    <string name="paper_a3">A3</string>
+    <string name="paper_a5">A5</string>
+    <string name="paper_letter">Carta</string>
+    <string name="table_edit">Editar tabela</string>
+    <string name="table_header_row">Primeira linha é cabeçalho</string>
+    <string name="table_add_row">+ Linha</string>
+    <string name="table_del_row">− Linha</string>
+    <string name="table_add_col">+ Coluna</string>
+    <string name="table_del_col">− Coluna</string>
+    <string name="checklist_edit">Editar checklist</string>
+    <string name="checklist_hint">Um item por linha</string>
+    <string name="signature_title">Assinatura</string>
+    <string name="signature_hint">Assine na área abaixo</string>
+    <string name="signature_clear">Limpar</string>
+    <string name="date_title">Campo de data</string>
+    <string name="date_label">Rótulo (opcional), por exemplo: Data:</string>
+    <string name="header_title">Cabeçalho</string>
+    <string name="footer_title">Rodapé</string>
+    <string name="header_hint">Use {pagina}, {total} e {data}. Deixe vazio para remover.</string>
+    <string name="editor_image_error">Não foi possível inserir a imagem.</string>
+    <string name="templates_search">Pesquisar templates</string>
+    <string name="templates_all">Todos</string>
+    <string name="templates_empty">Nenhum template encontrado.</string>
+    <string name="templates_import">Importar</string>
+    <string name="templates_use">Usar</string>
+    <string name="templates_more">Mais opções</string>
+    <string name="templates_customize">Personalizar (criar cópia)</string>
+    <string name="templates_duplicate">Duplicar</string>
+    <string name="templates_share">Compartilhar</string>
+    <string name="templates_rename">Renomear</string>
+    <string name="templates_delete_title">Excluir "%1$s"?</string>
+    <string name="templates_delete_text">Os cadernos já criados com este template não mudam.</string>
+    <string name="templates_use_title">Usar "%1$s"</string>
+    <string name="templates_new_notebook">Novo caderno</string>
+    <string name="templates_existing_notebook">Adicionar a um caderno existente</string>
+    <string name="templates_error">Não foi possível abrir este template.</string>
+    <string name="templates_import_error">O arquivo não é um template do NextDesk.</string>
+    <string name="templates_imported">Template importado para "Meus templates".</string>
+    <string name="editor_save_template">Salvar página como template</string>
+    <string name="editor_save_template_title">Salvar como template</string>
+    <string name="editor_template_saved">Template salvo em "Meus templates".</string>
+    <string name="notif_channel_name">Lembretes</string>
+    <string name="notif_channel_description">Avisos de compromissos e tarefas</string>
+    <string name="recurrence_none">Não repete</string>
+    <string name="recurrence_daily">Todo dia</string>
+    <string name="recurrence_weekly">Toda semana</string>
+    <string name="recurrence_monthly">Todo mês</string>
+    <string name="recurrence_yearly">Todo ano</string>
+    <string name="reminder_none">Sem lembrete</string>
+    <string name="reminder_at_time">Na hora</string>
+    <string name="reminder_minutes">%1$d min antes</string>
+    <string name="reminder_hour">1 hora antes</string>
+    <string name="reminder_day">1 dia antes</string>
+    <string name="field_recurrence">Repetição</string>
+    <string name="field_reminder">Lembrete</string>
+    <string name="task_new">Nova tarefa</string>
+    <string name="task_edit">Editar tarefa</string>
+    <string name="task_priority">Prioridade</string>
+    <string name="task_status">Situação</string>
+    <string name="task_due">Prazo</string>
+    <string name="task_no_due">Sem prazo (toque para escolher)</string>
+    <string name="task_time">Hora</string>
+    <string name="task_clear_due">Sem prazo</string>
+    <string name="priority_low">Baixa</string>
+    <string name="priority_medium">Média</string>
+    <string name="priority_high">Alta</string>
+    <string name="priority_urgent">Urgente</string>
+    <string name="status_todo">A fazer</string>
+    <string name="status_doing">Em andamento</string>
+    <string name="status_done">Concluída</string>
+    <string name="tasks_pending">Pendentes</string>
+    <string name="tasks_today">Hoje</string>
+    <string name="tasks_overdue">Atrasadas</string>
+    <string name="tasks_done">Concluídas</string>
+    <string name="tasks_all">Todas</string>
+    <string name="tasks_empty">Nenhuma tarefa aqui. Toque em + para criar.</string>
+
+    <!-- Fase 7: exportação em PDF -->
+    <string name="export_title">Exportar em PDF</string>
+    <string name="export_notebook_pdf">Exportar caderno em PDF</string>
+    <string name="export_page_pdf">Exportar página em PDF</string>
+    <string name="export_page_file_name">NextDesk página</string>
+    <string name="export_paper">Tamanho da folha</string>
+    <string name="export_paper_page">Tamanho da página</string>
+    <string name="export_orientation">Orientação da folha</string>
+    <string name="export_orientation_auto">Da página</string>
+    <string name="export_margin">Margem</string>
+    <string name="export_header">Cabeçalho</string>
+    <string name="export_footer">Rodapé</string>
+    <string name="export_placeholders">Use {pagina}, {total} e {data} no texto</string>
+    <string name="export_page_numbers">Numerar as páginas</string>
+    <string name="export_background">Incluir pauta, quadriculado e pontilhado</string>
+    <string name="export_working">Gerando o PDF…</string>
+    <string name="export_share">Compartilhar</string>
+    <string name="export_save_as">Salvar como…</string>
+    <string name="export_failed">Não foi possível gerar o PDF.</string>
+    <plurals name="export_done">
+        <item quantity="one">PDF com %d página criado.</item>
+        <item quantity="other">PDF com %d páginas criado.</item>
+    </plurals>
+
+    <!-- Fase 8: backup e restauração -->
+    <string name="settings_backup">Backup e restauração</string>
+    <string name="backup_explain">O backup é um arquivo ZIP com cadernos, páginas, agenda, tarefas, templates e imagens. Guarde-o fora do aparelho (Drive, computador).</string>
+    <string name="backup_create">Criar backup</string>
+    <string name="backup_share">Compartilhar backup</string>
+    <string name="backup_restore">Restaurar backup</string>
+    <string name="backup_created">Backup criado (%d imagens).</string>
+    <string name="backup_failed">Não foi possível concluir o backup.</string>
+    <string name="backup_invalid">Este arquivo não é um backup válido do NextDesk.</string>
+    <string name="backup_restore_title">Restaurar este backup?</string>
+    <string name="backup_restore_text">Backup de %1$s (versão %2$s, %3$d imagens). Todos os dados atuais serão substituídos e o app será reiniciado. Uma cópia dos dados atuais fica guardada no aparelho.</string>
+    <string name="backup_restore_confirm">Restaurar</string>
+
+    <!-- Fase 9: configurações completas -->
+    <string name="settings_agenda">Agenda</string>
+    <string name="settings_editor">Editor</string>
+    <string name="settings_storage">Armazenamento</string>
+    <string name="settings_security">Segurança</string>
+    <string name="settings_about">Sobre</string>
+    <string name="settings_accent">Cor de destaque</string>
+    <string name="settings_accent_names">Nexus, turquesa, violeta, verde e laranja, nesta ordem.</string>
+    <string name="settings_font_size">Tamanho do texto</string>
+    <string name="font_small">Pequeno</string>
+    <string name="font_normal">Normal</string>
+    <string name="font_large">Grande</string>
+    <string name="font_xlarge">Muito grande</string>
+    <string name="font_sample">Assim fica o texto do aplicativo com o tamanho escolhido.</string>
+    <string name="settings_first_day">Primeiro dia da semana</string>
+    <string name="day_sunday">Domingo</string>
+    <string name="day_monday">Segunda-feira</string>
+    <string name="settings_date_format">Formato de data</string>
+    <string name="settings_notifications">Notificações</string>
+    <string name="notif_status_on">As notificações estão permitidas.</string>
+    <string name="notif_status_off">As notificações estão bloqueadas: os lembretes não vão aparecer.</string>
+    <string name="notif_open_settings">Abrir ajustes de notificação</string>
+    <string name="notif_exact_off">Sem a permissão de alarmes exatos, os lembretes podem atrasar alguns minutos.</string>
+    <string name="notif_exact_open">Permitir alarmes e lembretes</string>
+    <string name="settings_pen_width">Espessura inicial da caneta</string>
+    <string name="pen_thin">Fina</string>
+    <string name="pen_medium">Média</string>
+    <string name="pen_thick">Grossa</string>
+    <string name="settings_pen_only">Só a caneta desenha</string>
+    <string name="settings_pen_only_hint">O dedo só move e dá zoom na página (rejeição de palma). Vale ao abrir uma página.</string>
+    <string name="settings_editor_note">Cor, marcador, borracha e formas continuam na barra do editor. O fundo (pauta, quadriculado, pontilhado) é escolhido em cada página.</string>
+    <string name="storage_loading">Calculando…</string>
+    <string name="storage_database">Banco de dados</string>
+    <string name="storage_images">Imagens das páginas</string>
+    <string name="storage_backups">Backups no aparelho</string>
+    <string name="storage_temp">Arquivos temporários</string>
+    <string name="storage_total">Total usado pelo app</string>
+    <string name="storage_count">%1$s (%2$d)</string>
+    <string name="storage_attachments_note">Os anexos do NextDesk são as imagens inseridas nas páginas: ficam em Imagens das páginas e entram nos backups.</string>
+    <string name="storage_clear">Limpar temporários</string>
+    <string name="storage_cleared">%1$s liberados.</string>
+    <string name="backup_auto_title">Backup automático local</string>
+    <string name="backup_auto">Fazer backup automaticamente</string>
+    <string name="backup_auto_hint">Na abertura do app, quando o intervalo passar. Fica só neste aparelho: copie para fora de vez em quando.</string>
+    <string name="backup_daily">Todo dia</string>
+    <string name="backup_weekly">Toda semana</string>
+    <string name="backup_keep_label">Quantos backups automáticos guardar</string>
+    <string name="backup_last_auto">Último backup automático: %1$s</string>
+    <string name="backup_never_auto">Nenhum backup automático feito ainda.</string>
+    <string name="backup_history">Histórico no aparelho</string>
+    <string name="backup_history_empty">Ainda não há backups guardados no aparelho.</string>
+    <string name="backup_item_auto">Backup automático</string>
+    <string name="backup_item_safety">Cópia de segurança antes da última restauração</string>
+    <string name="backup_delete_title">Excluir este backup?</string>
+    <string name="backup_delete_text">O arquivo será apagado do aparelho.</string>
+    <string name="confirm_delete_title">Excluir?</string>
+    <string name="confirm_delete_text">\"%1$s\" será excluído e não dá para desfazer.</string>
+    <string name="security_intro">A senha protege o acesso ao app. Ela fica guardada só como código de verificação, nunca em texto.</string>
+    <string name="security_set">Definir senha</string>
+    <string name="security_change">Alterar senha</string>
+    <string name="security_remove">Remover senha</string>
+    <string name="security_warning">Atenção: não existe recuperação de senha, porque o app não usa conta nem internet. Se esquecer, só limpando os dados do app (o que apaga tudo). Mantenha um backup.</string>
+    <string name="security_current">Senha atual</string>
+    <string name="security_new">Nova senha (4 a 32 caracteres)</string>
+    <string name="security_confirm">Repita a nova senha</string>
+    <string name="security_err_current">A senha atual não confere.</string>
+    <string name="security_err_length">A senha precisa ter de 4 a 32 caracteres.</string>
+    <string name="security_err_match">As duas senhas são diferentes.</string>
+    <string name="security_biometric">Desbloquear com biometria</string>
+    <string name="security_biometric_hint">Digital ou rosto, quando o aparelho tiver e estiver configurado.</string>
+    <string name="security_biometric_missing">Este aparelho não tem biometria configurada.</string>
+    <string name="security_relock">Bloquear de novo depois de</string>
+    <string name="relock_15s">15 segundos</string>
+    <string name="relock_1m">1 minuto</string>
+    <string name="relock_5m">5 minutos</string>
+    <string name="security_secure_screen">Proteger a tela</string>
+    <string name="security_secure_screen_hint">Esconde o app na lista de recentes e impede capturas de tela.</string>
+    <string name="security_delete_title">Proteção contra exclusão acidental</string>
+    <string name="security_delete_text">Excluir cadernos, páginas, templates, tarefas e compromissos sempre pede confirmação. Restaurar um backup guarda antes uma cópia dos dados atuais.</string>
+    <string name="lock_title">NextDesk bloqueado</string>
+    <string name="lock_hint">Digite a senha para continuar.</string>
+    <string name="lock_password">Senha</string>
+    <string name="lock_enter">Entrar</string>
+    <string name="lock_biometric">Usar biometria</string>
+    <string name="lock_wrong">Senha incorreta.</string>
+    <string name="lock_blocked">Muitas tentativas. Aguarde um pouco.</string>
+    <string name="lock_wait">Aguarde %d s para tentar de novo.</string>
+    <string name="about_tagline">Agenda, tarefas e cadernos digitais para tablet. Tudo guardado no aparelho, sem conta e sem internet.</string>
+    <string name="about_developer">Desenvolvedor</string>
+    <string name="about_developer_name">Willian</string>
+    <string name="about_version">Versão</string>
+    <string name="about_build">Número da compilação</string>
+    <string name="about_copyright">Direitos autorais</string>
+    <string name="about_copyright_text">© 2026 Willian. Todos os direitos reservados.</string>
+    <string name="about_contact_label">Contato</string>
+    <!-- E-mail de contato mostrado na tela Sobre; se ficar vazio, a linha de contato não aparece. -->
+    <string name="about_contact">willian.wrr1@gmail.com</string>
+    <string name="about_send_email">Enviar e-mail</string>
+    <string name="about_history">Histórico de versões</string>
+    <string name="about_licenses">Licenças</string>
+    <string name="about_licenses_intro">O NextDesk usa estas bibliotecas de código aberto:</string>
+    <string name="about_privacy">Política de privacidade</string>
+    <string name="about_privacy_text">O NextDesk funciona totalmente no aparelho. Não pede acesso à internet, não tem conta, não envia dados a ninguém e não usa anúncios nem estatísticas de uso.\n\nCadernos, páginas, imagens, agenda, tarefas e templates ficam no armazenamento privado do app. Só você decide copiar ou enviar algo para fora: um PDF exportado, um template compartilhado ou um backup.\n\nA senha, se você definir uma, é guardada apenas como código de verificação. Não existe recuperação: se esquecer a senha, só limpando os dados do app.\n\nAo desinstalar o app, os dados internos são apagados. Guarde seus backups fora do aparelho.</string>
+    <string-array name="about_license_list">
+        <item>Kotlin e Kotlin Coroutines: Apache 2.0</item>
+        <item>AndroidX (Core, Activity, Lifecycle, Navigation, Room, DataStore, Biometric, Fragment, Splash Screen): Apache 2.0</item>
+        <item>Jetpack Compose e Material 3: Apache 2.0</item>
+        <item>Coil: Apache 2.0</item>
+    </string-array>
+    <string-array name="about_changelog">
+        <item>1.0.0: Testes automatizados, revisão e documentação final.</item>
+        <item>0.9.0: Configurações completas, senha e biometria, backup automático, armazenamento e Sobre.</item>
+        <item>0.8.0: Backup e restauração em ZIP com conferência de integridade.</item>
+        <item>0.7.0: Exportação de páginas e cadernos em PDF.</item>
+        <item>0.6.0: Tarefas, repetição e lembretes por notificação.</item>
+        <item>0.5.0: Biblioteca de 18 templates e templates próprios.</item>
+        <item>0.4.0: Editor completo: tabelas, listas, imagens, formas, assinatura, cabeçalho e rodapé.</item>
+        <item>0.3.0: Editor com caneta, marcador, borracha e desfazer.</item>
+        <item>0.2.0: Cadernos, páginas e agenda.</item>
+        <item>0.1.0: Identidade visual, estrutura do app e banco de dados.</item>
+    </string-array>
+</resources>
