@@ -1,0 +1,7 @@
+NextDesk 1.1.0 - somente os arquivos alterados desde a 1.0.0
+Copie as pastas sobre o projeto anterior, mantendo os caminhos.
+
+- BuiltInTemplates.kt: 8 templates novos (OEE, PCP, auditoria de processo e de produto, 8D, 5 Porques, Ishikawa, RNC)
+- BuiltInTemplatesTest.kt: testes dos novos modelos
+- build.gradle.kts e strings.xml: versao 1.1.0 e historico do Sobre
+- README.md, docs/ROTEIRO.md, docs/TESTES.md

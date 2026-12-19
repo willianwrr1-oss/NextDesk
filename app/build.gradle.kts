@@ -15,7 +15,7 @@ android {
         targetSdk = 34
         // versionCode = minutos desde 1970, para sempre crescer a cada compilação
         versionCode = (System.currentTimeMillis() / 60000L).toInt()
-        versionName = "1.0.0"
+        versionName = "1.1.0"
     }
 
     buildTypes {

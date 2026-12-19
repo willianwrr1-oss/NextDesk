@@ -4,7 +4,7 @@ Aplicativo Android de agenda, produtividade e cadernos digitais para tablets (10
 com biblioteca de templates empresariais, editor de páginas, exportação em PDF, backup local
 e funcionamento 100% offline. Sem login, sem servidor, sem nuvem.
 
-**Estado atual: v1.0.0 (Fase 10)**: todas as 10 fases do plano concluídas. Veja `docs/TESTES.md` para o que foi testado de verdade e o que ainda depende de teste no aparelho.
+**Estado atual: v1.1.0** (as 10 fases concluídas, mais 8 templates novos): todas as 10 fases do plano concluídas. Veja `docs/TESTES.md` para o que foi testado de verdade e o que ainda depende de teste no aparelho.
 
 ## Requisitos
 - Android 10 (API 29) ou superior; foco em tablets.
@@ -68,3 +68,4 @@ Copie o APK para o tablet, abra e permita a instalação de fontes desconhecidas
   (PBKDF2), biometria, bloqueio ao voltar após 15 s, 1 ou 5 min, proteção de tela e confirmação ao excluir tarefas e compromissos. Sobre:
   desenvolvedor, versão, compilação, direitos, licenças, histórico e política de privacidade.
 - **1.0.0**: 83 testes unitários (recorrência, lembretes, templates, codec dos elementos, layout do PDF, backup, senha, bloqueio, formatos) executados e passando; `formatBytes` isolado para teste; documentação final.
+- **1.1.0**: oito templates novos do PDF de sugestões: Indicadores OEE (com cálculo guiado), PCP, Auditoria de processo, Auditoria de produto, Relatório 8D, 5 Porquês, Diagrama de Ishikawa (6M) e RNC. Biblioteca com 26 modelos.

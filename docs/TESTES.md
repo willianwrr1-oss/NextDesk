@@ -8,7 +8,7 @@ Rodam com `./gradlew testDebugUnitTest` e também a cada push no GitHub (workflo
 | Recorrência e lembretes | `domain/RecurrenceTest` | repetição diária/semanal/mensal/anual, fim de mês, limite UNTIL, antecedência |
 | Agenda | `domain/AgendaRangeTest` | início da semana, intervalos de mês/semana/dia |
 | Editor | `domain/ElementCodecTest` | ida e volta de todos os tipos de elemento |
-| Templates | `domain/templates/BuiltInTemplatesTest` | os 18 modelos cabem na página, têm células coerentes e viram elementos válidos |
+| Templates | `domain/templates/BuiltInTemplatesTest` | os 26 modelos cabem na página, têm células coerentes e viram elementos válidos |
 | PDF | `export/PdfLayoutTest` | folha, escala, margens, nome de arquivo, redução de imagem |
 | Backup | `backup/BackupArchiveTest` | ida e volta, adulteração, zip-slip, formato mais novo, banco inválido |
 | Segurança e ajustes | `core/SecurityAndSettingsTest` | PBKDF2, bloqueio progressivo, relock, backup automático, formatos, `formatBytes` |
@@ -34,5 +34,6 @@ Dois testes tinham expectativa errada (arredondamento da folha e mínimo de 64 p
 - Ao trocar o primeiro dia da semana, a agenda só recarrega os compromissos ao navegar.
 - As configurações (DataStore) não entram no backup; só o banco e as imagens.
 - Pesquisa global e tela de Documentos continuam como espaço reservado.
-- Faltam os modelos do PDF de sugestões: OEE, PCP, auditorias, 8D, 5 Porquês, Ishikawa e RNC.
+- Do PDF de sugestões ainda faltam, entre outros: gestão diária da produção, manutenção preventiva, setup, reclamações de clientes, lições aprendidas e os de engenharia.
+- Os templates são folhas para preencher: o OEE mostra as fórmulas, mas não calcula sozinho.
 - Sem miniaturas de página, pressão da caneta, fontes embutidas, intervalo de páginas no PDF, senha no ZIP, adiar lembrete e repetição com intervalo personalizado.

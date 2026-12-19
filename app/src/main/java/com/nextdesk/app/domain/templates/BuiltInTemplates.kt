@@ -40,8 +40,18 @@ object BuiltInTemplates {
         TemplateDef("apqp", "APQP", TemplateGroup.QUALIDADE, "Cinco fases com entregas, responsáveis, prazos e status.") { apqp() },
         TemplateDef("ppap", "Controle de PPAP", TemplateGroup.QUALIDADE, "Os 18 elementos, nível de submissão e aprovação do PSW.") { ppap() },
 
+        TemplateDef("audit_process", "Auditoria de processo", TemplateGroup.QUALIDADE, "Requisito, avaliação, evidência, resultado e ações.") { auditProcess() },
+        TemplateDef("audit_product", "Auditoria de produto", TemplateGroup.QUALIDADE, "Características, critérios, resultados por amostra e disposição.") { auditProduct() },
+        TemplateDef("d8", "Relatório 8D", TemplateGroup.QUALIDADE, "As oito disciplinas: equipe, problema, contenção, causa, ações e prevenção.") { d8() },
+        TemplateDef("five_whys", "5 Porquês", TemplateGroup.QUALIDADE, "Cadeia de cinco porquês até a causa raiz, com plano de ação.") { fiveWhys() },
+        TemplateDef("ishikawa", "Diagrama de Ishikawa", TemplateGroup.QUALIDADE, "Espinha de peixe com os 6M: máquina, método, material, mão de obra, medição e meio ambiente.") { ishikawa() },
+        TemplateDef("rnc", "Relatório de não conformidade (RNC)", TemplateGroup.QUALIDADE, "Descrição, evidências, contenção, disposição, causa e ações.") { rnc() },
+
         TemplateDef("work_instruction", "Instrução de trabalho", TemplateGroup.INDUSTRIAL, "Figura da operação, EPIs, passos, pontos-chave e segurança.") { workInstruction() },
         TemplateDef("process_sheet", "Ficha de processo", TemplateGroup.INDUSTRIAL, "Objetivo, entradas, saídas, recursos, parâmetros e indicadores.") { processSheet() },
+
+        TemplateDef("oee", "Indicadores OEE", TemplateGroup.INDUSTRIAL, "Disponibilidade, performance, qualidade e histórico por máquina.") { oee() },
+        TemplateDef("pcp", "Planejamento e controle da produção (PCP)", TemplateGroup.INDUSTRIAL, "Ordens de produção, atendimento ao plano, capacidade e backlog.") { pcp() },
 
         TemplateDef("kpi_dashboard", "Dashboard de indicadores", TemplateGroup.ESTRATEGICA, "Cartões de meta, histórico mensal e áreas para gráficos.") { kpiDashboard() },
         TemplateDef("risk_matrix", "Matriz de riscos", TemplateGroup.ESTRATEGICA, "Matriz 5x5 de probabilidade por impacto e lista de riscos.") { riskMatrix() },
@@ -320,5 +330,165 @@ object BuiltInTemplates {
                 List(14) { List(8) { "" } },
             rowH = 30f, headerH = 26f, fontSize = 10f,
         )
+    }.build()
+
+    // ---------------------------------------------------------------- novos (v1.1.0)
+
+    private fun auditProcess(): TemplatePage = PageBuilder("A4", true).apply {
+        title("Auditoria de processo")
+        infoBar(60f, listOf("Processo", "Área auditada", "Auditor", "Auditado", "Data", "Norma / referência"), listOf(1.4f, 1.2f, 1.1f, 1.1f, 0.8f, 1.3f))
+        table(
+            margin, 116f, listOf(0.4f, 2.6f, 0.9f, 2.2f, 2f),
+            listOf(listOf("Nº", "Requisito / pergunta", "Atende (S / N / NA)", "Evidência objetiva", "Ação / comentário")) + List(12) { listOf("", "", "", "", "") },
+            rowH = 28f, headerH = 26f, fontSize = 10f,
+        )
+        table(
+            margin, 492f, listOf(1f, 1f, 1f, 1f, 1.6f),
+            listOf(listOf("Itens avaliados", "Conformes", "Não conformes", "% de atendimento", "Resultado / classificação"), listOf("", "", "", "", "")),
+            rowH = 30f, headerH = 20f, fontSize = 9f,
+        )
+        text(margin, 560f, "% de atendimento = conformes / (conformes + não conformes). Itens NA ficam fora da conta.", 10f, GRAY)
+    }.build()
+
+    private fun auditProduct(): TemplatePage = PageBuilder("A4", true).apply {
+        title("Auditoria de produto")
+        infoBar(60f, listOf("Peça", "Cliente", "Lote", "Quantidade auditada", "Auditor", "Data"), listOf(1.4f, 1.2f, 0.8f, 1f, 1.1f, 0.8f))
+        table(
+            margin, 116f, listOf(0.4f, 1.8f, 1.8f, 1.2f, 0.8f, 0.8f, 0.8f, 0.8f),
+            listOf(listOf("Nº", "Característica", "Especificação / critério", "Método", "Amostra 1", "Amostra 2", "Amostra 3", "OK / NOK")) + List(12) { List(8) { "" } },
+            rowH = 26f, headerH = 24f, fontSize = 10f,
+        )
+        card(margin, 464f, 391f, 108f, "Disposição (aprovado, retido, segregado)")
+        card(427f, 464f, 391f, 108f, "Observações e ações")
+    }.build()
+
+    private fun d8(): TemplatePage = PageBuilder("A4", false).apply {
+        title("Relatório 8D")
+        infoBar(60f, listOf("Nº do 8D", "Cliente / origem", "Peça", "Data de abertura", "Responsável"), listOf(0.9f, 1.3f, 1.1f, 1f, 1.2f))
+        val gap = 4f
+        var y = 112f
+        listOf(
+            "D1. Equipe" to 56f,
+            "D2. Descrição do problema (o quê, onde, quando, quanto)" to 80f,
+            "D3. Ações de contenção" to 80f,
+            "D4. Causa raiz (ocorrência e escape)" to 100f,
+            "D5. Ações corretivas escolhidas" to 90f,
+            "D6. Implementação e validação" to 80f,
+            "D7. Prevenção de recorrência (FMEA, plano de controle, lições aprendidas)" to 80f,
+            "D8. Encerramento e reconhecimento da equipe" to 60f,
+        ).forEach { (name, h) ->
+            card(margin, y, contentWidth, h, name)
+            y += h + gap
+        }
+    }.build()
+
+    private fun fiveWhys(): TemplatePage = PageBuilder("A4", false).apply {
+        title("5 Porquês")
+        infoBar(60f, listOf("Processo / peça", "Responsável", "Data"), listOf(2f, 1.4f, 0.8f))
+        card(margin, 114f, contentWidth, 70f, "Problema (descreva o fato observado)", MIST)
+        var y = 200f
+        for (i in 1..5) {
+            rect(margin, y, contentWidth, 56f, 0, GRAY, 1f)
+            rect(margin, y, 90f, 56f, MIST, BLUE, 1f)
+            text(margin + 10f, y + 20f, "Por quê $i?", 12f, NAVY)
+            if (i < 5) arrow(width / 2f, y + 56f, width / 2f, y + 72f)
+            y += 72f
+        }
+        card(margin, y - 8f, contentWidth, 64f, "Causa raiz", MIST)
+        table(
+            margin, y + 66f, listOf(3f, 1.2f, 0.9f),
+            listOf(listOf("Ação", "Responsável", "Prazo")) + List(3) { listOf("", "", "") },
+            rowH = 24f, headerH = 22f,
+        )
+    }.build()
+
+    private fun ishikawa(): TemplatePage = PageBuilder("A4", true).apply {
+        title("Diagrama de Ishikawa (6M)")
+        text(width - 330f, 24f, "Data:", 11f, GRAY)
+        line(width - 292f, 38f, width - margin, 38f, GRAY, 0.8f)
+        val cardW = 200f
+        val gap = 8f
+        val top = listOf("Máquina", "Método", "Material")
+        val bottom = listOf("Mão de obra", "Medição", "Meio ambiente")
+        val spineY = 303f
+        for (i in 0 until 3) {
+            val x = margin + i * (cardW + gap)
+            card(x, 60f, cardW, 190f, top[i])
+            line(x + cardW / 2f, 250f, x + cardW / 2f + 26f, spineY, BLUE, 1.5f)
+            card(x, 356f, cardW, 190f, bottom[i])
+            line(x + cardW / 2f, 356f, x + cardW / 2f + 26f, spineY, BLUE, 1.5f)
+        }
+        arrow(margin, spineY, 650f, spineY, NAVY, 3f)
+        rect(654f, 240f, 164f, 126f, MIST, BLUE, 1.5f)
+        text(664f, 250f, "EFEITO / PROBLEMA", 11f, NAVY)
+        text(margin, 560f, "Escreva as causas em cada família e marque as mais prováveis para verificar no local.", 10f, GRAY)
+    }.build()
+
+    private fun rnc(): TemplatePage = PageBuilder("A4", false).apply {
+        title("Relatório de não conformidade (RNC)")
+        infoBar(60f, listOf("Nº da RNC", "Data", "Peça", "Lote", "Quantidade", "Detectado por"), listOf(0.9f, 0.8f, 1.2f, 0.8f, 0.9f, 1.2f))
+        card(margin, 114f, contentWidth, 80f, "Descrição da não conformidade")
+        card(margin, 202f, contentWidth, 120f, "Evidências (fotos, medições, desenho)")
+        card(margin, 330f, contentWidth, 70f, "Contenção imediata")
+        card(margin, 408f, 270f, 140f, "Disposição")
+        checklist(margin + 10f, 440f, 250f, listOf("Sucata", "Retrabalho", "Aceitar com concessão", "Devolver ao fornecedor", "Reinspeção 100%"), 11f)
+        card(302f, 408f, 269f, 140f, "Causa raiz")
+        table(
+            margin, 558f, listOf(3f, 1.2f, 0.9f),
+            listOf(listOf("Ação corretiva / preventiva", "Responsável", "Prazo")) + List(5) { listOf("", "", "") },
+            rowH = 24f, headerH = 22f,
+        )
+        table(
+            margin, 712f, listOf(1f, 1f, 1f),
+            listOf(listOf("Qualidade", "Produção", "Engenharia"), listOf("", "", "")),
+            rowH = 40f, headerH = 18f, fontSize = 9f,
+        )
+    }.build()
+
+    private fun oee(): TemplatePage = PageBuilder("A4", true).apply {
+        title("Indicadores OEE")
+        infoBar(60f, listOf("Máquina / linha", "Produto", "Turno", "Período", "Responsável"), listOf(1.4f, 1.3f, 0.7f, 1f, 1.2f))
+        table(
+            margin, 116f, listOf(2.2f, 0.9f, 2.6f),
+            listOf(
+                listOf("Item", "Valor", "Como calcular"),
+                listOf("Tempo planejado (min)", "", ""),
+                listOf("Paradas (min)", "", ""),
+                listOf("Tempo operando (min)", "", "planejado - paradas"),
+                listOf("Disponibilidade (%)", "", "operando / planejado"),
+                listOf("Produção total (peças)", "", ""),
+                listOf("Tempo de ciclo ideal (s)", "", ""),
+                listOf("Performance (%)", "", "ciclo ideal x total / (operando x 60)"),
+                listOf("Peças boas", "", ""),
+                listOf("Qualidade (%)", "", "boas / total"),
+                listOf("OEE (%)", "", "disponib. x perform. x qualidade"),
+            ),
+            rowH = 26f, headerH = 22f, fontSize = 10f, total = 500f,
+        )
+        val labels = listOf("Disponibilidade", "Performance", "Qualidade", "OEE")
+        labels.forEachIndexed { i, name ->
+            val y = 116f + i * 72f
+            rect(540f, y, 278f, 64f, if (i == 3) MIST else 0, BLUE, if (i == 3) 1.5f else 1f)
+            text(552f, y + 8f, name, 12f, NAVY)
+            text(552f, y + 34f, "%", 12f, GRAY)
+        }
+        table(
+            margin, 420f, listOf(1.2f, 1f, 1f, 1f, 1f, 2.6f),
+            listOf(listOf("Dia / semana", "Disponib.", "Perform.", "Qualidade", "OEE", "Principal perda e ação")) + List(5) { List(6) { "" } },
+            rowH = 22f, headerH = 22f, fontSize = 9f,
+        )
+        text(margin, 566f, "Perdas: paradas (disponibilidade), velocidade reduzida (performance) e refugo ou retrabalho (qualidade).", 10f, GRAY)
+    }.build()
+
+    private fun pcp(): TemplatePage = PageBuilder("A4", true).apply {
+        title("Planejamento e controle da produção (PCP)")
+        infoBar(60f, listOf("Período", "Setor", "Responsável", "Capacidade diária (h)", "Turnos"), listOf(1.2f, 1.2f, 1.2f, 1f, 0.6f))
+        table(
+            margin, 116f, listOf(0.8f, 1.8f, 0.8f, 0.8f, 0.7f, 1.2f, 0.8f, 0.8f, 0.9f),
+            listOf(listOf("OP", "Produto", "Planejado", "Produzido", "% plano", "Máquina / linha", "Início", "Entrega", "Status")) + List(12) { List(9) { "" } },
+            rowH = 24f, headerH = 24f, fontSize = 10f,
+        )
+        card(margin, 464f, 391f, 108f, "Capacidade x demanda (gargalos)")
+        card(427f, 464f, 391f, 108f, "Backlog e pendências")
     }.build()
 }

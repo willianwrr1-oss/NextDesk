@@ -14,6 +14,7 @@ class BuiltInTemplatesTest {
     private val priority = listOf(
         "sipoc", "turtle", "fmea", "control_plan", "a3", "apqp", "ppap",
         "work_instruction", "process_sheet", "kpi_dashboard", "gantt", "risk_matrix",
+        "oee", "pcp", "audit_process", "audit_product", "d8", "five_whys", "ishikawa", "rnc",
     )
 
     @Test fun keysAreUniqueAndPriorityTemplatesExist() {

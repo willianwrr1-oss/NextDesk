@@ -347,6 +347,7 @@
         <item>Coil: Apache 2.0</item>
     </string-array>
     <string-array name="about_changelog">
+        <item>1.1.0: Oito novos templates: OEE, PCP, auditoria de processo e de produto, 8D, 5 Porquês, Ishikawa e RNC.</item>
         <item>1.0.0: Testes automatizados, revisão e documentação final.</item>
         <item>0.9.0: Configurações completas, senha e biometria, backup automático, armazenamento e Sobre.</item>
         <item>0.8.0: Backup e restauração em ZIP com conferência de integridade.</item>
