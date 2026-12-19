@@ -47,6 +47,13 @@
     <string name="field_cover">Cor da capa</string>
     <string name="field_category">Categoria</string>
 
+    <string name="documents_search">Pesquisar documentos</string>
+    <string name="documents_all">Todos</string>
+    <string name="documents_favorites">Favoritos</string>
+    <string name="documents_empty">Nenhum documento ainda. Crie um caderno em Meus cadernos e ele aparece aqui.</string>
+    <string name="documents_none_found">Nenhum documento encontrado.</string>
+    <string name="documents_updated">Atualizado em %1$s</string>
+    <string name="documents_favorite">Favoritar</string>
     <string name="notebooks_search">Pesquisar cadernos</string>
     <string name="notebooks_empty">Nenhum caderno ainda. Toque em + para criar o primeiro.</string>
     <string name="notebooks_no_folder">Sem pasta</string>
@@ -347,6 +354,7 @@
         <item>Coil: Apache 2.0</item>
     </string-array>
     <string-array name="about_changelog">
+        <item>1.2.0: Tela Documentos com busca, favoritos e PDF; chave fixa de assinatura para atualizar sem desinstalar.</item>
         <item>1.1.2: Abertura animada rápida (pulso), de cerca de 1,3 s.</item>
         <item>1.1.1: Abertura animada contínua e texto do módulo Documentos corrigido.</item>
         <item>1.1.0: Oito novos templates: OEE, PCP, auditoria de processo e de produto, 8D, 5 Porquês, Ishikawa e RNC.</item>

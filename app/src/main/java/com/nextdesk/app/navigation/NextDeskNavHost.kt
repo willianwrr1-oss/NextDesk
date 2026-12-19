@@ -19,6 +19,8 @@ import com.nextdesk.app.ui.dashboard.DashboardScreen
 import com.nextdesk.app.ui.dashboard.DashboardViewModel
 import com.nextdesk.app.ui.editor.EditorScreen
 import com.nextdesk.app.ui.editor.EditorViewModel
+import com.nextdesk.app.ui.documents.DocumentsScreen
+import com.nextdesk.app.ui.documents.DocumentsViewModel
 import com.nextdesk.app.ui.favorites.FavoritesScreen
 import com.nextdesk.app.ui.favorites.FavoritesViewModel
 import com.nextdesk.app.ui.notebooks.NotebookDetailScreen
@@ -118,7 +120,12 @@ fun NextDeskNavHost(
             })
             TasksScreen(vm)
         }
-        composable(Destination.Documents.route) { PlaceholderScreen(R.string.nav_documents, 7) }
+        composable(Destination.Documents.route) {
+            val vm: DocumentsViewModel = viewModel(factory = viewModelFactory {
+                initializer { DocumentsViewModel(container.notebookRepository) }
+            })
+            DocumentsScreen(vm, container.pdfExporter, openNotebook)
+        }
         composable(Destination.Favorites.route) {
             val vm: FavoritesViewModel = viewModel(factory = viewModelFactory {
                 initializer { FavoritesViewModel(container.notebookRepository) }

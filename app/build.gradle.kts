@@ -15,7 +15,18 @@ android {
         targetSdk = 34
         // versionCode = minutos desde 1970, para sempre crescer a cada compilação
         versionCode = (System.currentTimeMillis() / 60000L).toInt()
-        versionName = "1.1.2"
+        versionName = "1.2.0"
+    }
+
+    // Chave fixa de depuração: sem ela cada compilação no GitHub sai assinada com uma chave diferente
+    // e o Android obriga a desinstalar o app (e perder os dados) para instalar a versão nova.
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
     }
 
     buildTypes {
