@@ -364,6 +364,7 @@
         <item>1.3.0: Menu em retrato com três estilos (trilho, menu que abre e barra inferior) e Configurações em lista e detalhe.</item>
         <item>1.4.0: Pincéis e caligrafia, modo só caneta ou caneta + dedo, barra de ferramentas em duas linhas e móvel.</item>
         <item>1.5.0: Visual estilo Samsung Notes: cartões coloridos, cantos arredondados e novas paletas.</item>
+        <item>1.6.0: Mais pincéis (aquarela, neon, giz, spray), cor livre com opacidade, estabilizador e canetas favoritas.</item>
         <item>1.2.0: Tela Documentos com busca, favoritos e PDF; chave fixa de assinatura para atualizar sem desinstalar.</item>
         <item>1.1.2: Abertura animada rápida (pulso), de cerca de 1,3 s.</item>
         <item>1.1.1: Abertura animada contínua e texto do módulo Documentos corrigido.</item>
@@ -392,4 +393,19 @@
     <string name="dashboard_next">Próximo compromisso</string>
     <string name="dashboard_free_day">Dia livre por enquanto</string>
     <string name="dashboard_events_today">compromissos hoje</string>
+    <string name="brush_watercolor">Aquarela</string>
+    <string name="brush_neon">Neon</string>
+    <string name="brush_crayon">Giz de cera</string>
+    <string name="brush_spray">Spray</string>
+    <string name="pick_color">Escolher cor</string>
+    <string name="color_hue">Matiz</string>
+    <string name="color_sat">Saturação</string>
+    <string name="color_val">Brilho</string>
+    <string name="color_alpha">Opacidade</string>
+    <string name="color_hex">Código (#RRGGBB)</string>
+    <string name="color_recent">Cores recentes</string>
+    <string name="pen_favorites">Canetas favoritas</string>
+    <string name="pen_save_current">Salvar caneta atual</string>
+    <string name="pen_stabilizer">Suavizar</string>
+    <string name="pen_width_short">Espessura</string>
 </resources>

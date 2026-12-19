@@ -6,6 +6,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,6 +15,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -58,6 +61,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -81,6 +85,7 @@ import com.nextdesk.app.ui.export.PdfExportDialog
 import com.nextdesk.app.domain.ChecklistElement
 import com.nextdesk.app.domain.DateElement
 import com.nextdesk.app.domain.HeaderFooterKind
+import com.nextdesk.app.domain.BrushType
 import com.nextdesk.app.domain.ShapeKind
 import com.nextdesk.app.domain.TableElement
 import com.nextdesk.app.domain.TextElement
@@ -152,11 +157,11 @@ fun EditorScreen(
 
     val current = page
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceVariant)) {
-        EditorToolbar(
+        if (!viewModel.toolbarBottom) { EditorToolbar(
             viewModel, viewport, current?.let { pageSizePoints(it.paperSize, it.orientation == "LANDSCAPE") },
             onBack, onOpenPage, ::insert, { saveTemplateDialog = true }, { exportDialog = true },
         )
-        HorizontalDivider()
+        HorizontalDivider() }
         Box(Modifier.weight(1f).fillMaxSize()) {
             if (current != null) {
                 val (w, h) = pageSizePoints(current.paperSize, current.orientation == "LANDSCAPE")
@@ -213,6 +218,13 @@ fun EditorScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+        }
+        if (viewModel.toolbarBottom) {
+            HorizontalDivider()
+            EditorToolbar(
+                viewModel, viewport, current?.let { pageSizePoints(it.paperSize, it.orientation == "LANDSCAPE") },
+                onBack, onOpenPage, ::insert, { saveTemplateDialog = true }, { exportDialog = true },
+            )
         }
     }
 
@@ -314,6 +326,7 @@ private fun EditorToolbar(
     onSaveTemplate: () -> Unit,
     onExport: () -> Unit,
 ) {
+    var colorDialog by remember { mutableStateOf(false) }
     var bgMenu by remember { mutableStateOf(false) }
     var paperMenu by remember { mutableStateOf(false) }
     var insertMenu by remember { mutableStateOf(false) }
@@ -322,7 +335,11 @@ private fun EditorToolbar(
     val currentPaper = page?.paperSize ?: "A4"
     val landscape = page?.orientation == "LANDSCAPE"
 
+    if (colorDialog) {
+        ColorPickerDialog(vm.penColor, vm.recentColors.toList(), onDismiss = { colorDialog = false }, onPick = { vm.pickColor(it); colorDialog = false })
+    }
     Surface(tonalElevation = 2.dp) {
+        Column {
         Row(
             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 4.dp, vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -360,43 +377,10 @@ private fun EditorToolbar(
             }
             Box(Modifier.width(8.dp))
 
-            when (vm.tool) {
-                EditorTool.PEN -> {
-                    inkColors.take(6).forEach { c -> ColorDot(c, c == vm.penColor) { vm.penColor = c } }
-                    Slider(vm.penWidth, { vm.penWidth = it }, valueRange = 1f..12f, modifier = Modifier.width(120.dp))
-                }
-                EditorTool.MARKER -> {
-                    listOf(0xFFFACC15, 0xFF4ADE80, 0xFF38BDF8, 0xFFF472B6, 0xFFFB923C).map { it.toInt() }
-                        .forEach { c -> ColorDot(c, c == vm.markerColor) { vm.markerColor = c } }
-                    Slider(vm.markerWidth, { vm.markerWidth = it }, valueRange = 10f..36f, modifier = Modifier.width(120.dp))
-                }
-                EditorTool.ERASER ->
-                    Slider(vm.eraserRadius, { vm.eraserRadius = it }, valueRange = 6f..40f, modifier = Modifier.width(140.dp))
-                EditorTool.SHAPE -> {
-                    listOf(
-                        ShapeKind.RECT to R.string.shape_rect, ShapeKind.ELLIPSE to R.string.shape_ellipse,
-                        ShapeKind.LINE to R.string.shape_line, ShapeKind.ARROW to R.string.shape_arrow,
-                    ).forEach { (kind, label) ->
-                        FilterChip(selected = vm.shapeKind == kind, onClick = { vm.shapeKind = kind }, label = { Text(stringResource(label)) })
-                    }
-                    FilterChip(selected = vm.shapeFilled, onClick = { vm.shapeFilled = !vm.shapeFilled }, label = { Text(stringResource(R.string.shape_filled)) })
-                    inkColors.take(6).forEach { c -> ColorDot(c, c == vm.penColor) { vm.penColor = c } }
-                    Slider(vm.penWidth, { vm.penWidth = it }, valueRange = 1f..12f, modifier = Modifier.width(100.dp))
-                }
-                else -> {}
-            }
-            Box(Modifier.width(8.dp))
-
             IconButton(enabled = vm.canUndo, onClick = vm::undo) { Icon(Icons.AutoMirrored.Filled.Undo, stringResource(R.string.editor_undo)) }
             IconButton(enabled = vm.canRedo, onClick = vm::redo) { Icon(Icons.AutoMirrored.Filled.Redo, stringResource(R.string.editor_redo)) }
             IconButton(onClick = { size?.let { viewport.fit(it.first, it.second) } }) {
                 Icon(Icons.Filled.FitScreen, stringResource(R.string.editor_fit))
-            }
-            IconToggleButton(checked = vm.penOnly, onCheckedChange = { vm.penOnly = it }) {
-                Icon(
-                    Icons.Filled.TouchApp, stringResource(R.string.editor_pen_only),
-                    tint = if (vm.penOnly) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
             }
             Box {
                 IconButton(onClick = { bgMenu = true }) { Icon(Icons.Filled.GridOn, stringResource(R.string.editor_background)) }
@@ -455,6 +439,71 @@ private fun EditorToolbar(
                 Icon(Icons.AutoMirrored.Filled.NavigateNext, stringResource(R.string.editor_next_page))
             }
             IconButton(onClick = { vm.newPageAfter(onOpenPage) }) { Icon(Icons.Filled.Add, stringResource(R.string.pages_add)) }
+            IconButton(onClick = vm::moveToolbar) {
+                Icon(
+                    if (vm.toolbarBottom) Icons.Filled.VerticalAlignTop else Icons.Filled.VerticalAlignBottom,
+                    stringResource(if (vm.toolbarBottom) R.string.toolbar_move_up else R.string.toolbar_move_down),
+                )
+            }
+        }
+        HorizontalDivider()
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            FilterChip(
+                selected = vm.penOnly, onClick = { vm.setPenOnlyMode(true) },
+                leadingIcon = { Icon(Icons.Filled.Edit, null, Modifier.size(18.dp)) },
+                label = { Text(stringResource(R.string.input_pen_only)) },
+            )
+            FilterChip(
+                selected = !vm.penOnly, onClick = { vm.setPenOnlyMode(false) },
+                leadingIcon = { Icon(Icons.Filled.TouchApp, null, Modifier.size(18.dp)) },
+                label = { Text(stringResource(R.string.input_pen_finger)) },
+            )
+            VerticalDivider(Modifier.height(24.dp).padding(horizontal = 4.dp))
+            when (vm.tool) {
+                EditorTool.PEN -> {
+                    BrushType.penBrushes.forEach { b ->
+                        FilterChip(selected = vm.brush == b, onClick = { vm.selectBrush(b) }, label = { Text(stringResource(brushLabel(b))) })
+                    }
+                    inkColors.take(6).forEach { c -> ColorDot(c, (c and 0xFFFFFF) == (vm.penColor and 0xFFFFFF) && (vm.penColor ushr 24) == 255) { vm.pickColor(c) } }
+                    Box(
+                        Modifier.size(32.dp).clip(CircleShape)
+                            .background(androidx.compose.ui.graphics.Brush.sweepGradient(listOf(Color.Red, Color.Yellow, Color.Green, Color.Cyan, Color.Blue, Color.Magenta, Color.Red)))
+                            .clickable(onClickLabel = stringResource(R.string.pick_color)) { colorDialog = true },
+                    )
+                    Text(stringResource(R.string.pen_width_short), style = MaterialTheme.typography.labelSmall)
+                    Slider(vm.penWidth, { vm.penWidth = it }, valueRange = 0.5f..24f, modifier = Modifier.width(120.dp))
+                    Text(stringResource(R.string.pen_stabilizer), style = MaterialTheme.typography.labelSmall)
+                    Slider(
+                        vm.stabilizer, { vm.stabilizer = it }, onValueChangeFinished = vm::saveStabilizer,
+                        valueRange = 0f..1f, modifier = Modifier.width(100.dp),
+                    )
+                    PenPresets(vm)
+                }
+                EditorTool.MARKER -> {
+                    listOf(0xFFFACC15, 0xFF4ADE80, 0xFF38BDF8, 0xFFF472B6, 0xFFFB923C).map { it.toInt() }
+                        .forEach { c -> ColorDot(c, c == vm.markerColor) { vm.markerColor = c } }
+                    Slider(vm.markerWidth, { vm.markerWidth = it }, valueRange = 10f..36f, modifier = Modifier.width(120.dp))
+                }
+                EditorTool.ERASER ->
+                    Slider(vm.eraserRadius, { vm.eraserRadius = it }, valueRange = 6f..40f, modifier = Modifier.width(140.dp))
+                EditorTool.SHAPE -> {
+                    listOf(
+                        ShapeKind.RECT to R.string.shape_rect, ShapeKind.ELLIPSE to R.string.shape_ellipse,
+                        ShapeKind.LINE to R.string.shape_line, ShapeKind.ARROW to R.string.shape_arrow,
+                    ).forEach { (kind, label) ->
+                        FilterChip(selected = vm.shapeKind == kind, onClick = { vm.shapeKind = kind }, label = { Text(stringResource(label)) })
+                    }
+                    FilterChip(selected = vm.shapeFilled, onClick = { vm.shapeFilled = !vm.shapeFilled }, label = { Text(stringResource(R.string.shape_filled)) })
+                    inkColors.take(6).forEach { c -> ColorDot(c, c == vm.penColor) { vm.penColor = c } }
+                    Slider(vm.penWidth, { vm.penWidth = it }, valueRange = 1f..12f, modifier = Modifier.width(100.dp))
+                }
+                else -> {}
+            }
+        }
         }
     }
 }
@@ -468,4 +517,20 @@ private fun ToolButton(icon: ImageVector, label: Int, selected: Boolean, onClick
     ) {
         Icon(icon, stringResource(label), tint = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant)
     }
+}
+
+internal fun brushLabelRes(b: BrushType): Int = brushLabel(b)
+
+private fun brushLabel(b: BrushType): Int = when (b) {
+    BrushType.WATERCOLOR -> R.string.brush_watercolor
+    BrushType.NEON -> R.string.brush_neon
+    BrushType.CRAYON -> R.string.brush_crayon
+    BrushType.SPRAY -> R.string.brush_spray
+    BrushType.BALLPOINT -> R.string.brush_ballpoint
+    BrushType.FOUNTAIN -> R.string.brush_fountain
+    BrushType.BRUSH -> R.string.brush_brush
+    BrushType.CALLIGRAPHY -> R.string.brush_calligraphy
+    BrushType.PENCIL -> R.string.brush_pencil
+    BrushType.FELT -> R.string.brush_felt
+    BrushType.HIGHLIGHTER -> R.string.tool_marker
 }

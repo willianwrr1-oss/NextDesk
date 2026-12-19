@@ -55,6 +55,8 @@ import com.nextdesk.app.domain.ImageElement
 import com.nextdesk.app.domain.ShapeElement
 import com.nextdesk.app.domain.ShapeKind
 import com.nextdesk.app.domain.SignatureElement
+import com.nextdesk.app.domain.BrushGeometry
+import com.nextdesk.app.domain.BrushType
 import com.nextdesk.app.domain.StrokeElement
 import com.nextdesk.app.domain.TableElement
 import com.nextdesk.app.domain.TextElement
@@ -126,7 +128,7 @@ private fun distToSegment(p: Offset, ax: Float, ay: Float, bx: Float, by: Float)
 }
 
 private fun StrokeElement.hits(p: Offset, radius: Float): Boolean {
-    val r = radius + width / 2f
+    val r = radius + pad
     if (points.size == 2) return Offset(p.x - points[0], p.y - points[1]).getDistance() <= r
     var i = 0
     while (i < points.size - 2) {
@@ -178,6 +180,7 @@ fun EditorCanvas(
     val density = LocalDensity.current
     val textMeasurer = rememberTextMeasurer()
     val live = remember { mutableStateListOf<Offset>() }
+    val livePressure = remember { mutableStateListOf<Float>() }
     val erasing = remember { mutableStateListOf<Long>() }
     var dragDelta by remember { mutableStateOf(Offset.Zero) }
     var resizePreview by remember { mutableStateOf<EditorElement?>(null) }
@@ -251,7 +254,7 @@ fun EditorCanvas(
                         elements.forEach { e -> if (e.id !in erasing && elementHit(e, p, r)) erasing.add(e.id) }
                     }
 
-                    if (drawing) { live.clear(); live.add(startPage) }
+                    if (drawing) { live.clear(); livePressure.clear(); live.add(startPage); livePressure.add(down.pressure) }
                     if (erasingTool) eraseAt(down.position)
                     if (shaping) { shapeStart = startPage; shapeEnd = startPage }
                     if (selecting) {
@@ -274,7 +277,7 @@ fun EditorCanvas(
                         if (pressed >= 2) {
                             if (!multi) {
                                 multi = true
-                                live.clear(); erasing.clear(); dragDelta = Offset.Zero
+                                live.clear(); livePressure.clear(); erasing.clear(); dragDelta = Offset.Zero
                                 resizePreview = null; shapeStart = null; shapeEnd = null
                             }
                             viewport.transform(event.calculateZoom(), event.calculatePan(), event.calculateCentroid())
@@ -286,7 +289,7 @@ fun EditorCanvas(
                                 val rb = resizeBox
                                 val rs = resizing
                                 when {
-                                    drawing -> { live.add(viewport.toPage(c.position)); c.consume() }
+                                    drawing -> { live.add(viewport.toPage(c.position)); livePressure.add(c.pressure); c.consume() }
                                     erasingTool -> { eraseAt(c.position); c.consume() }
                                     shaping -> { shapeEnd = viewport.toPage(c.position); c.consume() }
                                     selecting && rs != null && rb != null -> {
@@ -308,9 +311,10 @@ fun EditorCanvas(
                         val id = dragId
                         when {
                             drawing && live.isNotEmpty() -> {
-                                val arr = FloatArray(live.size * 2)
-                                live.forEachIndexed { i, o -> arr[i * 2] = o.x; arr[i * 2 + 1] = o.y }
-                                viewModel.addStroke(arr, tool == EditorTool.MARKER)
+                                val raw = FloatArray(live.size * 2)
+                                live.forEachIndexed { i, o -> raw[i * 2] = o.x; raw[i * 2 + 1] = o.y }
+                                val arr = BrushGeometry.stabilize(raw, viewModel.stabilizer)
+                                viewModel.addStroke(arr, tool == EditorTool.MARKER, if (down.type == PointerType.Stylus) livePressure.toFloatArray() else null)
                             }
                             erasingTool -> viewModel.remove(erasing.toSet())
                             shaping -> {
@@ -338,7 +342,7 @@ fun EditorCanvas(
                             }
                         }
                     }
-                    live.clear(); erasing.clear(); dragDelta = Offset.Zero
+                    live.clear(); livePressure.clear(); erasing.clear(); dragDelta = Offset.Zero
                     resizePreview = null; shapeStart = null; shapeEnd = null
                 }
             },
@@ -378,12 +382,15 @@ fun EditorCanvas(
             }
 
             if (live.isNotEmpty()) {
-                val arr = FloatArray(live.size * 2)
-                live.forEachIndexed { i, o -> arr[i * 2] = o.x; arr[i * 2 + 1] = o.y }
+                val rawLive = FloatArray(live.size * 2)
+                live.forEachIndexed { i, o -> rawLive[i * 2] = o.x; rawLive[i * 2 + 1] = o.y }
+                val arr = BrushGeometry.stabilize(rawLive, viewModel.stabilizer)
                 val marker = tool == EditorTool.MARKER
+                val pr = if (livePressure.size == live.size) livePressure.toFloatArray() else null
                 drawStrokeShape(
                     arr, if (marker) viewModel.markerColor else viewModel.penColor,
-                    if (marker) viewModel.markerWidth else viewModel.penWidth, marker, buildPath(arr),
+                    if (marker) viewModel.markerWidth else viewModel.penWidth,
+                    if (marker) BrushType.HIGHLIGHTER else viewModel.brush, pr, buildPath(arr),
                 )
             }
 
@@ -416,17 +423,68 @@ private fun textStyle(fontSize: Float, color: Int, density: Density) = with(dens
 
 private fun DrawScope.drawStrokeElement(e: StrokeElement, cache: HashMap<StrokeElement, Path>?) {
     val path = if (cache != null) cache.getOrPut(e) { buildPath(e.points) } else buildPath(e.points)
-    drawStrokeShape(e.points, e.color, e.width, e.highlighter, path)
+    drawStrokeShape(e.points, e.color, e.width, e.brush, e.pressure, path)
 }
 
 private fun DrawScope.drawStrokeShape(
-    points: FloatArray, color: Int, width: Float, highlighter: Boolean, path: Path,
+    points: FloatArray, color: Int, width: Float, brush: BrushType, pressure: FloatArray?, path: Path,
 ) {
-    val c = Color(color).let { if (highlighter) it.copy(alpha = 0.35f) else it }
+    val c = Color(color).let { it.copy(alpha = it.alpha * brush.alpha) }
+    val w = width * brush.widthFactor
     if (points.size <= 2 || (points.size == 4 && points[0] == points[2] && points[1] == points[3])) {
-        drawCircle(c, radius = width / 2f, center = Offset(points[0], points[1]), style = Fill)
-    } else {
-        drawPath(path, c, style = Stroke(width = width, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        drawCircle(c, radius = w / 2f, center = Offset(points[0], points[1]), style = Fill)
+        return
+    }
+    when {
+        brush == BrushType.SPRAY -> {
+            val d = BrushGeometry.sprayDots(points, w / 2f)
+            var k = 0
+            while (k + 2 < d.size) { drawCircle(c, d[k + 2], Offset(d[k], d[k + 1])); k += 3 }
+        }
+        brush == BrushType.NEON -> {
+            val core = Color(
+                red = c.red + (1f - c.red) * 0.7f, green = c.green + (1f - c.green) * 0.7f,
+                blue = c.blue + (1f - c.blue) * 0.7f, alpha = c.alpha,
+            )
+            drawPath(path, c.copy(alpha = c.alpha * 0.22f), style = Stroke(width = w * 2.6f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+            drawPath(path, c.copy(alpha = c.alpha * 0.5f), style = Stroke(width = w * 1.6f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+            drawPath(path, core, style = Stroke(width = w * 0.7f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        }
+        brush == BrushType.CRAYON -> drawPath(
+            path, c,
+            style = Stroke(
+                width = w, cap = StrokeCap.Butt, join = StrokeJoin.Round,
+                pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(w * 0.7f, w * 0.3f)),
+            ),
+        )
+        brush == BrushType.CALLIGRAPHY -> {
+            val q = BrushGeometry.nibQuads(points, w)
+            val shape = Path()
+            var o = 0
+            while (o + 7 < q.size) {
+                shape.moveTo(q[o], q[o + 1])
+                shape.lineTo(q[o + 2], q[o + 3]); shape.lineTo(q[o + 4], q[o + 5]); shape.lineTo(q[o + 6], q[o + 7])
+                shape.close()
+                o += 8
+            }
+            drawPath(shape, c, style = Fill)
+        }
+        brush.uniform ->
+            drawPath(path, c, style = Stroke(width = w, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        else -> {
+            val widths = BrushGeometry.widths(brush, points, pressure, width)
+            val o = BrushGeometry.outline(points, widths)
+            val shape = Path()
+            if (o.size >= 4) {
+                shape.moveTo(o[0], o[1])
+                var k = 2
+                while (k < o.size) { shape.lineTo(o[k], o[k + 1]); k += 2 }
+                shape.close()
+            }
+            drawPath(shape, c, style = Fill)
+            drawCircle(c, widths.first() / 2f, Offset(points[0], points[1]))
+            drawCircle(c, widths.last() / 2f, Offset(points[points.size - 2], points[points.size - 1]))
+        }
     }
 }
 

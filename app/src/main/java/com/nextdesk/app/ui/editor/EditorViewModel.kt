@@ -3,6 +3,7 @@ package com.nextdesk.app.ui.editor
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
@@ -27,6 +28,9 @@ import com.nextdesk.app.domain.ImageElement
 import com.nextdesk.app.domain.ShapeElement
 import com.nextdesk.app.domain.ShapeKind
 import com.nextdesk.app.domain.SignatureElement
+import com.nextdesk.app.domain.BrushGeometry
+import com.nextdesk.app.domain.BrushType
+import com.nextdesk.app.domain.PenPreset
 import com.nextdesk.app.domain.StrokeElement
 import com.nextdesk.app.domain.TableElement
 import com.nextdesk.app.domain.TextElement
@@ -60,6 +64,16 @@ class EditorViewModel(
 
     var tool by mutableStateOf(EditorTool.PEN)
     var penColor by mutableIntStateOf(0xFF111827.toInt())
+    /** Pincel da caneta. */
+    var brush by mutableStateOf(BrushType.BALLPOINT)
+        private set
+    /** Barra de ferramentas embaixo da página, em vez de em cima. */
+    var toolbarBottom by mutableStateOf(false)
+        private set
+    /** Suavização do traço, de 0 a 1. */
+    var stabilizer by mutableFloatStateOf(0.2f)
+    val recentColors = mutableStateListOf<Int>()
+    val presets = mutableStateListOf<PenPreset>()
     var markerColor by mutableIntStateOf(0xFFFACC15.toInt())
     var penWidth by mutableFloatStateOf(2.5f)
     var markerWidth by mutableFloatStateOf(18f)
@@ -102,6 +116,12 @@ class EditorViewModel(
             val prefs = settings.current()
             penWidth = prefs.penWidth
             penOnly = prefs.penOnly
+            brush = BrushType.fromKey(prefs.penBrush)
+            penColor = prefs.penColor
+            stabilizer = prefs.stabilizer
+            recentColors.clear(); recentColors.addAll(PenPreset.decodeColors(prefs.recentColors))
+            presets.clear(); presets.addAll(PenPreset.decode(prefs.penPresets))
+            toolbarBottom = prefs.toolbarBottom
         }
         viewModelScope.launch {
             val data = content.load(pageId)
@@ -123,15 +143,61 @@ class EditorViewModel(
 
     val pageIndex: Int get() = siblings.indexOf(pageId)
 
+    fun selectBrush(b: BrushType) {
+        brush = b
+        viewModelScope.launch { settings.update { it.copy(penBrush = b.key) } }
+    }
+
+    /** Escolhe a cor da caneta e guarda nas recentes. */
+    fun pickColor(c: Int) {
+        penColor = c
+        recentColors.remove(c)
+        recentColors.add(0, c)
+        while (recentColors.size > 10) recentColors.removeAt(recentColors.lastIndex)
+        val colors = PenPreset.encodeColors(recentColors.toList())
+        viewModelScope.launch { settings.update { it.copy(penColor = c, recentColors = colors) } }
+    }
+
+    fun saveStabilizer() { val v = stabilizer; viewModelScope.launch { settings.update { it.copy(stabilizer = v) } } }
+
+    fun saveCurrentPreset() {
+        val p = PenPreset(brush, penColor, penWidth)
+        if (p in presets) return
+        presets.add(0, p)
+        while (presets.size > 8) presets.removeAt(presets.lastIndex)
+        persistPresets()
+    }
+
+    fun applyPreset(p: PenPreset) { tool = EditorTool.PEN; selectBrush(p.brush); pickColor(p.color); penWidth = p.width }
+
+    fun removePreset(p: PenPreset) { presets.remove(p); persistPresets() }
+
+    private fun persistPresets() {
+        val text = PenPreset.encode(presets.toList())
+        viewModelScope.launch { settings.update { it.copy(penPresets = text) } }
+    }
+
+    fun setPenOnlyMode(v: Boolean) {
+        penOnly = v
+        viewModelScope.launch { settings.update { it.copy(penOnly = v) } }
+    }
+
+    fun moveToolbar() {
+        toolbarBottom = !toolbarBottom
+        viewModelScope.launch { settings.update { it.copy(toolbarBottom = toolbarBottom) } }
+    }
+
     // ---- edição ----
 
-    fun addStroke(points: FloatArray, highlighter: Boolean) {
+    fun addStroke(points: FloatArray, highlighter: Boolean, pressure: FloatArray? = null) {
         if (points.isEmpty()) return
         val stroke = StrokeElement(
             nextId++, points,
             color = if (highlighter) markerColor else penColor,
             width = if (highlighter) markerWidth else penWidth,
             highlighter = highlighter,
+            brush = if (highlighter) BrushType.HIGHLIGHTER else brush,
+            pressure = if (highlighter) null else BrushGeometry.cleanPressure(pressure, points.size / 2),
         )
         commit(_elements.value + stroke)
     }

@@ -9,6 +9,8 @@ import android.graphics.RectF
 import android.graphics.Typeface
 import android.text.StaticLayout
 import android.text.TextPaint
+import com.nextdesk.app.domain.BrushGeometry
+import com.nextdesk.app.domain.BrushType
 import com.nextdesk.app.domain.ChecklistElement
 import com.nextdesk.app.domain.DateElement
 import com.nextdesk.app.domain.EditorElement
@@ -113,20 +115,80 @@ class PdfPageRenderer(private val imageFile: (String) -> File, private val today
     private fun drawStroke(canvas: Canvas, e: StrokeElement) {
         val p = e.points
         if (p.size < 2) return
-        val color = if (e.highlighter) (e.color and 0x00FFFFFF) or (0x59 shl 24) else e.color
+        val alpha = ((e.color ushr 24) * e.brush.alpha).toInt().coerceIn(0, 255)
+        val color = (e.color and 0x00FFFFFF) or (alpha shl 24)
+        val w = e.width * e.brush.widthFactor
         if (p.size <= 2 || (p.size == 4 && p[0] == p[2] && p[1] == p[3])) {
-            canvas.drawCircle(p[0], p[1], e.width / 2f, fill(color))
+            canvas.drawCircle(p[0], p[1], w / 2f, fill(color))
             return
         }
-        val path = Path()
-        path.moveTo(p[0], p[1])
-        var i = 2
-        while (i < p.size - 2) {
-            path.quadTo(p[i], p[i + 1], (p[i] + p[i + 2]) / 2f, (p[i + 1] + p[i + 3]) / 2f)
-            i += 2
+        when {
+            e.brush == BrushType.SPRAY -> {
+                val d = BrushGeometry.sprayDots(p, w / 2f)
+                val paint = fill(color)
+                var k = 0
+                while (k + 2 < d.size) { canvas.drawCircle(d[k], d[k + 1], d[k + 2], paint); k += 3 }
+            }
+            e.brush == BrushType.NEON || e.brush == BrushType.CRAYON -> {
+                val path = Path()
+                path.moveTo(p[0], p[1])
+                var i = 2
+                while (i < p.size - 2) {
+                    path.quadTo(p[i], p[i + 1], (p[i] + p[i + 2]) / 2f, (p[i + 1] + p[i + 3]) / 2f)
+                    i += 2
+                }
+                path.lineTo(p[p.size - 2], p[p.size - 1])
+                if (e.brush == BrushType.CRAYON) {
+                    val paint = stroke(color, w)
+                    paint.strokeCap = Paint.Cap.BUTT
+                    paint.pathEffect = android.graphics.DashPathEffect(floatArrayOf(w * 0.7f, w * 0.3f), 0f)
+                    canvas.drawPath(path, paint)
+                } else {
+                    val base = e.color and 0x00FFFFFF
+                    val a = e.color ushr 24
+                    fun lighter(ch: Int) = ch + ((255 - ch) * 0.7f).toInt()
+                    val core = (a shl 24) or (lighter(base shr 16 and 0xFF) shl 16) or (lighter(base shr 8 and 0xFF) shl 8) or lighter(base and 0xFF)
+                    canvas.drawPath(path, stroke((((a * 0.22f).toInt()) shl 24) or base, w * 2.6f))
+                    canvas.drawPath(path, stroke((((a * 0.5f).toInt()) shl 24) or base, w * 1.6f))
+                    canvas.drawPath(path, stroke(core, w * 0.7f))
+                }
+            }
+            e.brush == BrushType.CALLIGRAPHY -> {
+                val q = BrushGeometry.nibQuads(p, w)
+                val shape = Path()
+                var o = 0
+                while (o + 7 < q.size) {
+                    shape.moveTo(q[o], q[o + 1]); shape.lineTo(q[o + 2], q[o + 3])
+                    shape.lineTo(q[o + 4], q[o + 5]); shape.lineTo(q[o + 6], q[o + 7]); shape.close()
+                    o += 8
+                }
+                canvas.drawPath(shape, fill(color))
+            }
+            e.brush.uniform -> {
+                val path = Path()
+                path.moveTo(p[0], p[1])
+                var i = 2
+                while (i < p.size - 2) {
+                    path.quadTo(p[i], p[i + 1], (p[i] + p[i + 2]) / 2f, (p[i + 1] + p[i + 3]) / 2f)
+                    i += 2
+                }
+                path.lineTo(p[p.size - 2], p[p.size - 1])
+                canvas.drawPath(path, stroke(color, w))
+            }
+            else -> {
+                val widths = BrushGeometry.widths(e.brush, p, e.pressure, e.width)
+                val o = BrushGeometry.outline(p, widths)
+                val shape = Path()
+                shape.moveTo(o[0], o[1])
+                var k = 2
+                while (k < o.size) { shape.lineTo(o[k], o[k + 1]); k += 2 }
+                shape.close()
+                val paint = fill(color)
+                canvas.drawPath(shape, paint)
+                canvas.drawCircle(p[0], p[1], widths.first() / 2f, paint)
+                canvas.drawCircle(p[p.size - 2], p[p.size - 1], widths.last() / 2f, paint)
+            }
         }
-        path.lineTo(p[p.size - 2], p[p.size - 1])
-        canvas.drawPath(path, stroke(color, e.width))
     }
 
     private fun drawShape(canvas: Canvas, e: ShapeElement) {

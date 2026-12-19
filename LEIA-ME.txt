@@ -1,8 +1,9 @@
-NextDesk 1.5.0 - somente os arquivos alterados desde a 1.4.0
+NextDesk 1.6.0 - somente os arquivos alterados desde a 1.5.0
 Copie as pastas sobre o projeto, mantendo os caminhos.
 
-- Theme.kt: cantos arredondados, 4 paletas novas (Aurora, Oceano, Sunset, Rosa), degradês e cores pastel
-- SettingsRepository.kt: novas cores de destaque
-- DashboardScreen.kt: início com cartão em degradê, atalhos e cadernos em cartões
-- NotebooksScreen.kt: cartões de caderno com capa em degradê
-- strings.xml, build.gradle.kts (1.5.0), README.md
+- Brushes.kt: 4 pincéis novos (aquarela, neon, giz de cera, spray), estabilizador, cores HSV, canetas favoritas
+- PenPanel.kt (novo): seletor de cor livre e menu de canetas favoritas
+- EditorScreen.kt, EditorCanvas.kt, EditorViewModel.kt: opções da caneta, estabilizador, desenho dos pincéis novos
+- PdfPageRenderer.kt: os pincéis novos no PDF
+- SettingsRepository.kt: guarda cor, cores recentes, favoritas e estabilizador
+- BrushGeometryTest.kt, strings.xml, build.gradle.kts (1.6.0), README.md

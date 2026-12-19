@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
@@ -39,6 +40,10 @@ data class AppPrefs(
     val penWidth: Float = 2.5f,
     val penOnly: Boolean = false,
     val penBrush: String = "BALLPOINT",
+    val penColor: Int = 0xFF111827.toInt(),
+    val recentColors: String = "",
+    val penPresets: String = "",
+    val stabilizer: Float = 0.2f,
     val toolbarBottom: Boolean = false,
     val autoBackup: Boolean = false,
     val autoBackupDays: Int = 7,
@@ -65,6 +70,10 @@ class SettingsRepository(private val context: Context) {
         val penWidth = floatPreferencesKey("pen_width")
         val penOnly = booleanPreferencesKey("pen_only")
         val penBrush = stringPreferencesKey("pen_brush")
+        val penColor = intPreferencesKey("pen_color")
+        val recentColors = stringPreferencesKey("recent_colors")
+        val penPresets = stringPreferencesKey("pen_presets")
+        val stabilizer = floatPreferencesKey("stabilizer")
         val toolbarBottom = booleanPreferencesKey("toolbar_bottom")
         val autoBackup = booleanPreferencesKey("auto_backup")
         val autoBackupDays = intPreferencesKey("auto_backup_days")
@@ -100,6 +109,10 @@ class SettingsRepository(private val context: Context) {
             penWidth = (p[K.penWidth] ?: d.penWidth).coerceIn(0.5f, 12f),
             penOnly = p[K.penOnly] ?: d.penOnly,
             penBrush = p[K.penBrush] ?: d.penBrush,
+            penColor = p[K.penColor] ?: d.penColor,
+            recentColors = p[K.recentColors] ?: d.recentColors,
+            penPresets = p[K.penPresets] ?: d.penPresets,
+            stabilizer = (p[K.stabilizer] ?: d.stabilizer).coerceIn(0f, 1f),
             toolbarBottom = p[K.toolbarBottom] ?: d.toolbarBottom,
             autoBackup = p[K.autoBackup] ?: d.autoBackup,
             autoBackupDays = (p[K.autoBackupDays] ?: d.autoBackupDays).coerceIn(1, 30),
@@ -123,6 +136,10 @@ class SettingsRepository(private val context: Context) {
         p[K.penWidth] = v.penWidth
         p[K.penOnly] = v.penOnly
         p[K.penBrush] = v.penBrush
+        p[K.penColor] = v.penColor
+        p[K.recentColors] = v.recentColors
+        p[K.penPresets] = v.penPresets
+        p[K.stabilizer] = v.stabilizer
         p[K.toolbarBottom] = v.toolbarBottom
         p[K.autoBackup] = v.autoBackup
         p[K.autoBackupDays] = v.autoBackupDays
