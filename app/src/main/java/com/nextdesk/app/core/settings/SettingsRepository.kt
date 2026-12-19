@@ -18,6 +18,9 @@ private val Context.settingsDataStore by preferencesDataStore(name = "nextdesk_s
 
 enum class ThemeMode { LIGHT, DARK, SYSTEM }
 
+/** Menu principal quando a tela não comporta o menu fixo (tablet em retrato e telas pequenas). */
+enum class MenuStyle { RAIL, DRAWER, BOTTOM }
+
 enum class AccentColor { NEXUS, TURQUESA, VIOLETA, VERDE, LARANJA }
 
 enum class DateFormatOption(val pattern: String) {
@@ -29,6 +32,7 @@ data class AppPrefs(
     val theme: ThemeMode = ThemeMode.SYSTEM,
     val accent: AccentColor = AccentColor.NEXUS,
     val fontScale: Float = 1f,
+    val menuStyle: MenuStyle = MenuStyle.RAIL,
     /** Valor de java.time.DayOfWeek: 1 = segunda ... 7 = domingo. */
     val firstDay: Int = 7,
     val dateFormat: DateFormatOption = DateFormatOption.BR,
@@ -53,6 +57,7 @@ class SettingsRepository(private val context: Context) {
         val theme = stringPreferencesKey("theme_mode")
         val accent = stringPreferencesKey("accent")
         val fontScale = floatPreferencesKey("font_scale")
+        val menuStyle = stringPreferencesKey("menu_style")
         val firstDay = intPreferencesKey("first_day")
         val dateFormat = stringPreferencesKey("date_format")
         val penWidth = floatPreferencesKey("pen_width")
@@ -85,6 +90,7 @@ class SettingsRepository(private val context: Context) {
             theme = p[K.theme]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: d.theme,
             accent = p[K.accent]?.let { runCatching { AccentColor.valueOf(it) }.getOrNull() } ?: d.accent,
             fontScale = (p[K.fontScale] ?: d.fontScale).coerceIn(0.8f, 1.5f),
+            menuStyle = p[K.menuStyle]?.let { runCatching { MenuStyle.valueOf(it) }.getOrNull() } ?: d.menuStyle,
             firstDay = (p[K.firstDay] ?: d.firstDay).let { if (it in 1..7) it else d.firstDay },
             dateFormat = p[K.dateFormat]?.let { runCatching { DateFormatOption.valueOf(it) }.getOrNull() } ?: d.dateFormat,
             penWidth = (p[K.penWidth] ?: d.penWidth).coerceIn(0.5f, 12f),
@@ -105,6 +111,7 @@ class SettingsRepository(private val context: Context) {
         p[K.theme] = v.theme.name
         p[K.accent] = v.accent.name
         p[K.fontScale] = v.fontScale
+        p[K.menuStyle] = v.menuStyle.name
         p[K.firstDay] = v.firstDay
         p[K.dateFormat] = v.dateFormat.name
         p[K.penWidth] = v.penWidth

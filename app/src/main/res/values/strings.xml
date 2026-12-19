@@ -2,6 +2,13 @@
 <resources>
     <string name="app_name">NextDesk</string>
     <string name="menu_open">Abrir menu</string>
+    <string name="menu_more">Mais</string>
+    <string name="settings_menu_style">Menu em retrato</string>
+    <string name="menu_style_rail">Trilho de ícones</string>
+    <string name="menu_style_drawer">Menu que abre e fecha</string>
+    <string name="menu_style_bottom">Barra inferior</string>
+    <string name="settings_menu_style_hint">Vale quando o aparelho está em pé. Com o tablet deitado o menu completo fica fixo.</string>
+    <string name="settings_back_to_list">Voltar às categorias</string>
 
     <string name="nav_home">Início</string>
     <string name="nav_agenda">Agenda</string>
@@ -354,6 +361,7 @@
         <item>Coil: Apache 2.0</item>
     </string-array>
     <string-array name="about_changelog">
+        <item>1.3.0: Menu em retrato com três estilos (trilho, menu que abre e barra inferior) e Configurações em lista e detalhe.</item>
         <item>1.2.0: Tela Documentos com busca, favoritos e PDF; chave fixa de assinatura para atualizar sem desinstalar.</item>
         <item>1.1.2: Abertura animada rápida (pulso), de cerca de 1,3 s.</item>
         <item>1.1.1: Abertura animada contínua e texto do módulo Documentos corrigido.</item>

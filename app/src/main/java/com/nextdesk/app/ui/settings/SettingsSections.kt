@@ -12,6 +12,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -38,6 +40,7 @@ import com.nextdesk.app.R
 import com.nextdesk.app.core.settings.AccentColor
 import com.nextdesk.app.core.settings.AppPrefs
 import com.nextdesk.app.core.settings.DateFormatOption
+import com.nextdesk.app.core.settings.MenuStyle
 import com.nextdesk.app.core.settings.ThemeMode
 import com.nextdesk.app.core.storage.formatBytes
 import com.nextdesk.app.core.theme.accentPreview
@@ -45,6 +48,7 @@ import com.nextdesk.app.notifications.Notifications
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AppearanceSection(prefs: AppPrefs, update: ((AppPrefs) -> AppPrefs) -> Unit) {
     GroupLabel(stringResource(R.string.settings_theme))
@@ -65,7 +69,7 @@ fun AppearanceSection(prefs: AppPrefs, update: ((AppPrefs) -> AppPrefs) -> Unit)
     }
 
     GroupLabel(stringResource(R.string.settings_accent))
-    Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         AccentColor.entries.forEach { accent ->
             val chosen = accent == prefs.accent
             Box(
@@ -79,6 +83,24 @@ fun AppearanceSection(prefs: AppPrefs, update: ((AppPrefs) -> AppPrefs) -> Unit)
         }
     }
     Hint(stringResource(R.string.settings_accent_names))
+
+    GroupLabel(stringResource(R.string.settings_menu_style))
+    listOf(
+        MenuStyle.RAIL to R.string.menu_style_rail,
+        MenuStyle.DRAWER to R.string.menu_style_drawer,
+        MenuStyle.BOTTOM to R.string.menu_style_bottom,
+    ).forEach { (option, label) ->
+        Row(
+            Modifier.fillMaxWidth()
+                .selectable(selected = prefs.menuStyle == option, role = Role.RadioButton, onClick = { update { it.copy(menuStyle = option) } })
+                .padding(vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            RadioButton(selected = prefs.menuStyle == option, onClick = null)
+            Text(stringResource(label), Modifier.padding(start = 12.dp))
+        }
+    }
+    Hint(stringResource(R.string.settings_menu_style_hint))
 
     GroupLabel(stringResource(R.string.settings_font_size))
     ChoiceChips(
