@@ -69,6 +69,15 @@ fun NextDeskShell(container: AppContainer) {
     val permanent = config.screenWidthDp >= 840 && config.screenWidthDp > config.screenHeightDp
     val prefs by container.settingsRepository.prefs.collectAsStateWithLifecycle(initialValue = AppPrefs())
 
+    val hasUpdate by container.updateManager.hasBadge.collectAsStateWithLifecycle(initialValue = false)
+    // Busca automática: ao abrir o app e sempre que ele volta ao primeiro plano.
+    val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
+        val obs = androidx.lifecycle.LifecycleEventObserver { _, e -> if (e == androidx.lifecycle.Lifecycle.Event.ON_START) container.updateManager.maybeAutoCheck() }
+        lifecycleOwner.lifecycle.addObserver(obs)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(obs) }
+    }
+
     val navigate: (Destination) -> Unit = { destination ->
         navController.navigate(destination.route) {
             popUpTo(Destination.Home.route) { saveState = true }
@@ -88,7 +97,7 @@ fun NextDeskShell(container: AppContainer) {
         }
     } else if (permanent) {
         PermanentNavigationDrawer(
-            drawerContent = { PermanentDrawerSheet(Modifier.padding(0.dp)) { DrawerItems(current, navigate) } },
+            drawerContent = { PermanentDrawerSheet(Modifier.padding(0.dp)) { DrawerItems(current, hasUpdate, navigate) } },
         ) {
             Scaffold(topBar = { TopAppBar(title = title) }, content = content)
         }
@@ -100,7 +109,7 @@ fun NextDeskShell(container: AppContainer) {
                         NavigationRailItem(
                             selected = destination == current,
                             onClick = { navigate(destination) },
-                            icon = { Icon(destination.icon, contentDescription = stringResource(destination.label)) },
+                            icon = { NavIcon(destination, hasUpdate, stringResource(destination.label)) },
                             label = { Text(stringResource(destination.label), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                             alwaysShowLabel = false,
                         )
@@ -117,7 +126,7 @@ fun NextDeskShell(container: AppContainer) {
                 drawerState = drawerState,
                 drawerContent = {
                     ModalDrawerSheet {
-                        DrawerItems(current) { destination ->
+                        DrawerItems(current, hasUpdate) { destination ->
                             scope.launch { drawerState.close() }
                             navigate(destination)
                         }
@@ -157,7 +166,7 @@ fun NextDeskShell(container: AppContainer) {
                         NavigationBarItem(
                             selected = current !in bottomMain,
                             onClick = { showMore = true },
-                            icon = { Icon(Icons.Filled.MoreHoriz, contentDescription = null) },
+                            icon = { if (hasUpdate) androidx.compose.material3.BadgedBox(badge = { com.nextdesk.app.ui.update.UpdateBadge() }) { Icon(Icons.Filled.MoreHoriz, contentDescription = null) } else Icon(Icons.Filled.MoreHoriz, contentDescription = null) },
                             label = { Text(stringResource(R.string.menu_more)) },
                         )
                     }
@@ -170,7 +179,7 @@ fun NextDeskShell(container: AppContainer) {
                         Destination.entries.filter { it !in bottomMain }.forEach { destination ->
                             NavigationDrawerItem(
                                 label = { Text(stringResource(destination.label)) },
-                                icon = { Icon(destination.icon, contentDescription = null) },
+                                icon = { NavIcon(destination, hasUpdate, null) },
                                 selected = destination == current,
                                 onClick = { showMore = false; navigate(destination) },
                                 modifier = Modifier.padding(horizontal = 12.dp),
@@ -184,7 +193,7 @@ fun NextDeskShell(container: AppContainer) {
 }
 
 @Composable
-private fun DrawerItems(current: Destination, onSelect: (Destination) -> Unit) {
+private fun DrawerItems(current: Destination, hasUpdate: Boolean, onSelect: (Destination) -> Unit) {
     Text(
         text = stringResource(R.string.app_name),
         style = androidx.compose.material3.MaterialTheme.typography.titleLarge,
@@ -193,10 +202,21 @@ private fun DrawerItems(current: Destination, onSelect: (Destination) -> Unit) {
     Destination.entries.forEach { destination ->
         NavigationDrawerItem(
             label = { Text(stringResource(destination.label)) },
-            icon = { Icon(destination.icon, contentDescription = null) },
+            icon = { NavIcon(destination, hasUpdate, null) },
             selected = destination == current,
             onClick = { onSelect(destination) },
             modifier = Modifier.padding(horizontal = 12.dp),
         )
     }
+}
+
+
+/** Ícone do menu; o item Update ganha o selo quando há versão nova. */
+@Composable
+private fun NavIcon(destination: Destination, hasUpdate: Boolean, description: String?) {
+    if (destination == Destination.Update && hasUpdate) {
+        androidx.compose.material3.BadgedBox(badge = { com.nextdesk.app.ui.update.UpdateBadge() }) {
+            Icon(destination.icon, contentDescription = description)
+        }
+    } else Icon(destination.icon, contentDescription = description)
 }

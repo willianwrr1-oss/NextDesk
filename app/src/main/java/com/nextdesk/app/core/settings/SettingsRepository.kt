@@ -63,6 +63,17 @@ data class AppPrefs(
     val biometric: Boolean = false,
     val relockSeconds: Int = 30,
     val secureScreen: Boolean = false,
+    val updateAuto: String = "MANUAL",
+    val updateHour: Int = 9,
+    val updateMinute: Int = 0,
+    val updateLastCheck: Long = 0,
+    val updateFoundCode: Long = 0,
+    val updateFoundName: String = "",
+    val updateFoundAt: Long = 0,
+    val updateFoundSize: Long = 0,
+    val updateFoundNotes: String = "",
+    val updateFoundUrl: String = "",
+    val updateIgnoredCode: Long = 0,
 ) {
     val lockEnabled: Boolean get() = pinHash.isNotEmpty() && pinSalt.isNotEmpty()
 }
@@ -97,6 +108,17 @@ class SettingsRepository(private val context: Context) {
         val autoBackupDays = intPreferencesKey("auto_backup_days")
         val autoBackupKeep = intPreferencesKey("auto_backup_keep")
         val lastAutoBackupAt = longPreferencesKey("last_auto_backup_at")
+        val updateAuto = stringPreferencesKey("update_auto")
+        val updateHour = intPreferencesKey("update_hour")
+        val updateMinute = intPreferencesKey("update_minute")
+        val updateLastCheck = longPreferencesKey("update_last_check")
+        val updateFoundCode = longPreferencesKey("update_found_code")
+        val updateFoundName = stringPreferencesKey("update_found_name")
+        val updateFoundAt = longPreferencesKey("update_found_at")
+        val updateFoundSize = longPreferencesKey("update_found_size")
+        val updateFoundNotes = stringPreferencesKey("update_found_notes")
+        val updateFoundUrl = stringPreferencesKey("update_found_url")
+        val updateIgnoredCode = longPreferencesKey("update_ignored_code")
         val pinHash = stringPreferencesKey("pin_hash")
         val pinSalt = stringPreferencesKey("pin_salt")
         val biometric = booleanPreferencesKey("biometric")
@@ -150,6 +172,17 @@ class SettingsRepository(private val context: Context) {
             biometric = p[K.biometric] ?: d.biometric,
             relockSeconds = (p[K.relockSeconds] ?: d.relockSeconds).coerceIn(5, 3600),
             secureScreen = p[K.secureScreen] ?: d.secureScreen,
+            updateAuto = p[K.updateAuto]?.takeIf { it in listOf("MANUAL", "OPEN", "DAILY", "WEEKLY") } ?: d.updateAuto,
+            updateHour = (p[K.updateHour] ?: d.updateHour).coerceIn(0, 23),
+            updateMinute = (p[K.updateMinute] ?: d.updateMinute).coerceIn(0, 59),
+            updateLastCheck = p[K.updateLastCheck] ?: d.updateLastCheck,
+            updateFoundCode = p[K.updateFoundCode] ?: d.updateFoundCode,
+            updateFoundName = p[K.updateFoundName] ?: d.updateFoundName,
+            updateFoundAt = p[K.updateFoundAt] ?: d.updateFoundAt,
+            updateFoundSize = p[K.updateFoundSize] ?: d.updateFoundSize,
+            updateFoundNotes = p[K.updateFoundNotes] ?: d.updateFoundNotes,
+            updateFoundUrl = p[K.updateFoundUrl] ?: d.updateFoundUrl,
+            updateIgnoredCode = p[K.updateIgnoredCode] ?: d.updateIgnoredCode,
         )
     }
 
@@ -186,5 +219,16 @@ class SettingsRepository(private val context: Context) {
         p[K.biometric] = v.biometric
         p[K.relockSeconds] = v.relockSeconds
         p[K.secureScreen] = v.secureScreen
+        p[K.updateAuto] = v.updateAuto
+        p[K.updateHour] = v.updateHour
+        p[K.updateMinute] = v.updateMinute
+        p[K.updateLastCheck] = v.updateLastCheck
+        p[K.updateFoundCode] = v.updateFoundCode
+        p[K.updateFoundName] = v.updateFoundName
+        p[K.updateFoundAt] = v.updateFoundAt
+        p[K.updateFoundSize] = v.updateFoundSize
+        p[K.updateFoundNotes] = v.updateFoundNotes
+        p[K.updateFoundUrl] = v.updateFoundUrl
+        p[K.updateIgnoredCode] = v.updateIgnoredCode
     }
 }

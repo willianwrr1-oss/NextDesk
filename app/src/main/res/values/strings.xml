@@ -349,6 +349,32 @@
     <!-- E-mail de contato mostrado na tela Sobre; se ficar vazio, a linha de contato não aparece. -->
     <string name="about_contact">willian.wrr1@gmail.com</string>
     <string name="about_send_email">Enviar e-mail</string>
+    <string name="nav_update">Update</string>
+    <string name="update_installed">Versão instalada</string>
+    <string name="update_last_check">Última verificação</string>
+    <string name="update_never">nunca</string>
+    <string name="update_check_now">Verificar agora</string>
+    <string name="update_checking">Consultando a versão mais recente…</string>
+    <string name="update_up_to_date">Você está com a versão mais recente.</string>
+    <string name="update_new_version">Nova versão %1$s</string>
+    <string name="update_new_meta">Publicada em %1$s · %2$s</string>
+    <string name="update_now">Atualizar agora</string>
+    <string name="update_later">Agora não</string>
+    <string name="update_ignore">Ignorar esta versão</string>
+    <string name="update_unignore">Voltar a avisar</string>
+    <string name="update_ignored">Você ignorou a versão %1$s.</string>
+    <string name="update_downloading">Baixando… %1$d%%</string>
+    <string name="update_need_permission">Ative "Instalar apps desconhecidos" para o NextDesk na tela que abriu, volte e toque em Atualizar agora de novo.</string>
+    <string name="update_failed">Não foi possível atualizar: %1$s</string>
+    <string name="update_browser">Baixar pelo navegador</string>
+    <string name="update_auto_title">Busca automática</string>
+    <string name="update_auto_hint">Roda com o app aberto ou quando ele volta ao primeiro plano. Nada é baixado nem instalado sem você tocar em Atualizar agora.</string>
+    <string name="update_auto_manual">Só quando eu pedir</string>
+    <string name="update_auto_open">Sempre que abrir o app</string>
+    <string name="update_auto_daily">Uma vez por dia</string>
+    <string name="update_auto_weekly">Uma vez por semana</string>
+    <string name="update_auto_time">Horário: %1$s</string>
+    <string name="update_keeps_data">Seus dados são mantidos: a atualização entra por cima, com a mesma chave de assinatura.</string>
     <string name="about_history">Histórico de versões</string>
     <string name="about_licenses">Licenças</string>
     <string name="about_licenses_intro">O NextDesk usa estas bibliotecas de código aberto:</string>
@@ -367,6 +393,7 @@
         <item>1.6.0: Mais pincéis (aquarela, neon, giz, spray), cor livre com opacidade, estabilizador e canetas favoritas.</item>
         <item>1.7.0: Borracha parcial, régua, formas automáticas, copiar/recortar/colar e ordem dos elementos.</item>
         <item>1.8.0: Configurações completas do editor, botão da S Pen como borracha e abertura mais longa.</item>
+        <item>1.10.0: Update dentro do app pelas Releases do GitHub, com aviso, ignorar versão e busca automática; página centralizada, rejeição de palma e rabisco que apaga; barras do editor renovadas e número da semana no calendário.</item>
         <item>1.2.0: Tela Documentos com busca, favoritos e PDF; chave fixa de assinatura para atualizar sem desinstalar.</item>
         <item>1.1.2: Abertura animada rápida (pulso), de cerca de 1,3 s.</item>
         <item>1.1.1: Abertura animada contínua e texto do módulo Documentos corrigido.</item>

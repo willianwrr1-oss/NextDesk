@@ -14,8 +14,9 @@ android {
         minSdk = 29
         targetSdk = 34
         // versionCode = minutos desde 1970, para sempre crescer a cada compilação
-        versionCode = (System.currentTimeMillis() / 60000L).toInt()
-        versionName = "1.9.0"
+        versionCode = (project.findProperty("versionCodeOverride") as String?)?.toIntOrNull()
+            ?: (System.currentTimeMillis() / 60000L).toInt()
+        versionName = "1.10.0"
     }
 
     // Chave fixa de depuração: sem ela cada compilação no GitHub sai assinada com uma chave diferente

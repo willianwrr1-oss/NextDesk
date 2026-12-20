@@ -30,6 +30,9 @@ class AppContainer(context: Context) {
     /** Escopo que sobrevive às telas: usado para gravar o conteúdo ao sair do editor. */
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
+    val updateManager: com.nextdesk.app.update.UpdateManager by lazy {
+        com.nextdesk.app.update.UpdateManager(appContext, settingsRepository, appScope)
+    }
     val database: AppDatabase by lazy { AppDatabase.build(appContext) }
     val settingsRepository: SettingsRepository by lazy { SettingsRepository(appContext) }
     val notebookRepository: NotebookRepository by lazy { NotebookRepository(database.notebookDao()) }

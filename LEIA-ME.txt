@@ -1,7 +1,28 @@
-NextDesk 1.9.0 - alterações (sobre a 1.8.2)
+NextDesk 1.10.0 - alterações (sobre a 1.9.0)
 
-- Barras do editor no estilo Samsung Notes (opção B): barra de ferramentas em cápsula flutuante; segunda barra em cartão arredondado com seletor "Só caneta / Caneta + dedo" e pincéis como cartões com prévia do traço.
-- Calendário (visão mês): coluna "Sem" com o número da semana (ISO), respeitando o primeiro dia da semana configurado.
+NOVOS (não existem na versão anterior):
+  .github/workflows/android.yml  (substitui o anterior; é um arquivo existente, ver abaixo)
+  app/src/main/java/com/nextdesk/app/update/AppUpdater.kt        NOVO
+  app/src/main/java/com/nextdesk/app/update/UpdateManager.kt     NOVO
+  app/src/main/java/com/nextdesk/app/ui/update/UpdateScreen.kt   NOVO
+  app/src/main/java/com/nextdesk/app/domain/UpdateCheck.kt       NOVO
+  app/src/main/res/xml/update_paths.xml                          NOVO
+  app/src/test/java/com/nextdesk/app/domain/UpdateCheckTest.kt   NOVO
+  docs/ATUALIZACAO.md                                            NOVO
 
-Arquivos: EditorScreen.kt, AgendaScreen.kt, AgendaRange.kt, AgendaRangeTest.kt, strings.xml, build.gradle.kts, README.md
-Não testado no aparelho: aparência das barras e da coluna de semanas.
+ALTERADOS: AndroidManifest.xml, build.gradle.kts, strings.xml, AppContainer.kt, SettingsRepository.kt,
+  Destination.kt, NextDeskNavHost.kt, NextDeskShell.kt, README.md, android.yml
+
+O que faz:
+- Item "Update" no menu, logo abaixo de Configurações, com selo verde pulsante quando há versão nova.
+- Página Update: versão instalada, última verificação, "Verificar agora", cartão da nova versão com
+  Atualizar agora / Agora não / Ignorar esta versão, e busca automática (manual, ao abrir, diária, semanal com horário).
+- Atualizar agora baixa dentro do app, com barra de progresso, e abre o instalador. Se falhar, mostra o motivo e o botão "Baixar pelo navegador".
+- Workflow publica a Release com tag v<versão>-<código>, APK NextDesk.apk e notas da versão.
+- Mesma chave de assinatura (app/debug.keystore, não alterar).
+
+IMPORTANTE:
+1) O repositório precisa ser público.
+2) A 1.10.0 precisa ser instalada manualmente (APK baixado da Release). Daí em diante o Update funciona dentro do app.
+3) O versionCode passa a vir do workflow (minutos desde 1970, como antes); não diminui, então instala por cima.
+4) Para testar o Update, publique uma versão maior depois (ex.: 1.10.1) e use "Verificar agora" na 1.10.0.

@@ -133,6 +133,7 @@ fun NextDeskNavHost(
             FavoritesScreen(vm, openNotebook)
         }
         composable(Destination.Search.route) { PlaceholderScreen(R.string.nav_search, 3) }
+        composable(Destination.Update.route) { com.nextdesk.app.ui.update.UpdateScreen(container) }
         composable(Destination.Settings.route) {
             val vm: SettingsViewModel = viewModel(factory = viewModelFactory {
                 initializer { SettingsViewModel(container.settingsRepository, container.storageManager, container.backupManager) }
