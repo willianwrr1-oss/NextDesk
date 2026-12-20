@@ -20,26 +20,79 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - uses: gradle/actions/setup-gradle@v4
+      - name: Cache do Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', 'gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: gradle-${{ runner.os }}-
 
       - name: Permitir execução do gradlew
         run: chmod +x gradlew
 
-      - name: Testes unitários
-        run: ./gradlew testDebugUnitTest --stacktrace
+      - name: Definir versão
+        id: ver
+        run: |
+          VN=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts | head -1)
+          VC=$(( $(date +%s) / 60 ))
+          echo "name=$VN" >> "$GITHUB_OUTPUT"
+          echo "code=$VC" >> "$GITHUB_OUTPUT"
+          echo "Versão $VN, versionCode $VC"
 
-      - name: Compilar APK de depuração
-        run: ./gradlew assembleDebug --stacktrace
+      - name: Testes unitários
+        run: |
+          # O Maven Central às vezes responde 429: tenta de novo com espera crescente.
+          for i in 1 2 3 4; do
+            ./gradlew testDebugUnitTest --stacktrace && exit 0
+            echo "Tentativa $i falhou; aguardando $((i * 30))s"; sleep $((i * 30))
+          done
+          exit 1
+
+      - name: Compilar APK
+        run: |
+          for i in 1 2 3 4; do
+            ./gradlew assembleDebug -PversionCodeOverride=${{ steps.ver.outputs.code }} --stacktrace && exit 0
+            echo "Tentativa $i falhou; aguardando $((i * 30))s"; sleep $((i * 30))
+          done
+          exit 1
+
+      - name: Nome fixo do APK e assinatura
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/*.apk dist/NextDesk.apk
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          {
+            echo "## NextDesk ${{ steps.ver.outputs.name }} (versionCode ${{ steps.ver.outputs.code }})"
+            echo "SHA-256 da assinatura (deve ser sempre o mesmo para atualizar por cima):"
+            echo '```'
+            "$APKSIGNER" verify --print-certs dist/NextDesk.apk | grep -i "SHA-256"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Notas da versão
+        run: |
+          python3 - <<'PY'
+          import re
+          xml = open("app/src/main/res/values/strings.xml", encoding="utf-8").read()
+          vn = "${{ steps.ver.outputs.name }}"
+          m = re.search(r"<item>" + re.escape(vn) + r": (.*?)</item>", xml)
+          notes = m.group(1) if m else "Atualização do NextDesk " + vn + "."
+          open("release-notes.md", "w", encoding="utf-8").write("- " + notes + "\n\nversionCode: ${{ steps.ver.outputs.code }}\n")
+          PY
 
       - uses: actions/upload-artifact@v4
         with:
           name: NextDesk-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: dist/NextDesk.apk
 
-      - name: Publicar APK em Releases
-        if: github.event_name == 'push'
+      - name: Publicar Release
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: build-${{ github.run_number }}
-          name: NextDesk build ${{ github.run_number }}
-          files: app/build/outputs/apk/debug/*.apk
+          tag_name: v${{ steps.ver.outputs.name }}-${{ steps.ver.outputs.code }}
+          name: NextDesk ${{ steps.ver.outputs.name }}
+          body_path: release-notes.md
+          files: dist/NextDesk.apk
+          make_latest: true
