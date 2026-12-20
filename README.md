@@ -4,7 +4,7 @@ Aplicativo Android de agenda, produtividade e cadernos digitais para tablets (10
 com biblioteca de templates empresariais, editor de páginas, exportação em PDF, backup local
 e funcionamento 100% offline. Sem login, sem servidor, sem nuvem.
 
-**Estado atual: v1.8.2** (as 10 fases concluídas, mais 8 templates novos): todas as 10 fases do plano concluídas. Veja `docs/TESTES.md` para o que foi testado de verdade e o que ainda depende de teste no aparelho.
+**Estado atual: v1.9.0** (as 10 fases concluídas, mais 8 templates novos): todas as 10 fases do plano concluídas. Veja `docs/TESTES.md` para o que foi testado de verdade e o que ainda depende de teste no aparelho.
 
 ## Requisitos
 - Android 10 (API 29) ou superior; foco em tablets.

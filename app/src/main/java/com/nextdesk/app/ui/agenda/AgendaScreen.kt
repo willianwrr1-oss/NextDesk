@@ -55,6 +55,7 @@ import com.nextdesk.app.database.entity.AgendaEvent
 import com.nextdesk.app.database.entity.Category
 import com.nextdesk.app.domain.AgendaMode
 import com.nextdesk.app.domain.monthGridStart
+import com.nextdesk.app.domain.weekNumber
 import com.nextdesk.app.domain.weekStart
 import java.time.Instant
 import java.time.LocalDate
@@ -167,6 +168,8 @@ private fun MonthGrid(
     val today = LocalDate.now()
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.agenda_week_short), Modifier.width(32.dp), textAlign = TextAlign.Center, style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary)
             weekdayShort().forEach {
                 Text(it, Modifier.weight(1f), textAlign = TextAlign.Center, style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -174,6 +177,14 @@ private fun MonthGrid(
         }
         for (week in 0 until 6) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Box(Modifier.width(28.dp).height(64.dp), contentAlignment = Alignment.Center) {
+                    Text(
+                        weekNumber(start.plusDays((week * 7).toLong())).toString(),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)).padding(horizontal = 6.dp, vertical = 2.dp),
+                    )
+                }
                 for (d in 0 until 7) {
                     val day = start.plusDays((week * 7 + d).toLong())
                     val dayEvents = events.filter { it.occursOn(day) }

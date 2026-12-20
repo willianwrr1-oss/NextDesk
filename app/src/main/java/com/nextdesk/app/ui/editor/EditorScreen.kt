@@ -6,6 +6,13 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.Path
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.border
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -347,10 +354,11 @@ private fun EditorToolbar(
     if (colorDialog) {
         ColorPickerDialog(vm.penColor, vm.recentColors.toList(), onDismiss = { colorDialog = false }, onPick = { vm.pickColor(it); colorDialog = false })
     }
-    Surface(tonalElevation = 2.dp) {
-        Column {
+    Surface(tonalElevation = 1.dp, color = MaterialTheme.colorScheme.surface) {
+        Column(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Surface(shape = RoundedCornerShape(50), tonalElevation = 3.dp, shadowElevation = 1.dp, modifier = Modifier.fillMaxWidth()) {
         Row(
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 4.dp, vertical = 2.dp),
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(2.dp),
         ) {
@@ -455,28 +463,27 @@ private fun EditorToolbar(
                 )
             }
         }
-        HorizontalDivider()
+        }
+        Surface(shape = RoundedCornerShape(22.dp), tonalElevation = 3.dp, shadowElevation = 1.dp, modifier = Modifier.fillMaxWidth()) {
         Row(
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 2.dp),
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 10.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            FilterChip(
-                selected = vm.penOnly, onClick = { vm.setPenOnlyMode(true) },
-                leadingIcon = { Icon(Icons.Filled.Edit, null, Modifier.size(18.dp)) },
-                label = { Text(stringResource(R.string.input_pen_only)) },
-            )
-            FilterChip(
-                selected = !vm.penOnly, onClick = { vm.setPenOnlyMode(false) },
-                leadingIcon = { Icon(Icons.Filled.TouchApp, null, Modifier.size(18.dp)) },
-                label = { Text(stringResource(R.string.input_pen_finger)) },
-            )
-            VerticalDivider(Modifier.height(24.dp).padding(horizontal = 4.dp))
+            Row(
+                Modifier.clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceVariant).padding(3.dp),
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                InputSegment(Icons.Filled.Edit, R.string.input_pen_only, vm.penOnly) { vm.setPenOnlyMode(true) }
+                InputSegment(Icons.Filled.TouchApp, R.string.input_pen_finger, !vm.penOnly) { vm.setPenOnlyMode(false) }
+            }
+            VerticalDivider(Modifier.height(36.dp).padding(horizontal = 2.dp))
             when (vm.tool) {
                 EditorTool.PEN -> {
                     BrushType.penBrushes.forEach { b ->
-                        FilterChip(selected = vm.brush == b, onClick = { vm.selectBrush(b) }, label = { Text(stringResource(brushLabel(b))) })
+                        BrushTile(b, vm.brush == b) { vm.selectBrush(b) }
                     }
+                    VerticalDivider(Modifier.height(36.dp).padding(horizontal = 2.dp))
                     inkColors.take(6).forEach { c -> ColorDot(c, (c and 0xFFFFFF) == (vm.penColor and 0xFFFFFF) && (vm.penColor ushr 24) == 255) { vm.pickColor(c) } }
                     Box(
                         Modifier.size(32.dp).clip(CircleShape)
@@ -524,6 +531,54 @@ private fun EditorToolbar(
             }
         }
         }
+        }
+    }
+}
+
+@Composable
+private fun InputSegment(icon: ImageVector, label: Int, selected: Boolean, onClick: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    Row(
+        Modifier.clip(RoundedCornerShape(11.dp))
+            .background(if (selected) cs.surface else Color.Transparent)
+            .clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Icon(icon, null, Modifier.size(18.dp), tint = if (selected) cs.primary else cs.onSurfaceVariant)
+        Text(stringResource(label), style = MaterialTheme.typography.labelLarge, color = if (selected) cs.onSurface else cs.onSurfaceVariant)
+    }
+}
+
+/** Cartão do pincel com uma prévia do traço. */
+@Composable
+private fun BrushTile(b: BrushType, selected: Boolean, onClick: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    val ink = if (selected) cs.primary else cs.onSurfaceVariant
+    Column(
+        Modifier.width(72.dp).clip(RoundedCornerShape(14.dp))
+            .background(if (selected) cs.primaryContainer.copy(alpha = 0.5f) else cs.surface)
+            .border(if (selected) 2.dp else 1.dp, if (selected) cs.primary else cs.outlineVariant, RoundedCornerShape(14.dp))
+            .clickable(onClick = onClick).padding(top = 6.dp, bottom = 5.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Canvas(Modifier.width(52.dp).height(18.dp)) {
+            val path = Path().apply {
+                moveTo(2f, size.height * 0.75f)
+                cubicTo(size.width * 0.25f, -size.height * 0.1f, size.width * 0.55f, size.height * 1.1f, size.width - 2f, size.height * 0.25f)
+            }
+            val w = (b.widthFactor * 2.2.dp.toPx()).coerceIn(1.5.dp.toPx(), 7.dp.toPx())
+            val cap = if (b == BrushType.CALLIGRAPHY) StrokeCap.Butt else StrokeCap.Round
+            val effect = when (b) {
+                BrushType.CRAYON -> PathEffect.dashPathEffect(floatArrayOf(5f, 2f))
+                BrushType.SPRAY -> PathEffect.dashPathEffect(floatArrayOf(1f, 6f))
+                BrushType.PENCIL -> PathEffect.dashPathEffect(floatArrayOf(9f, 1.5f))
+                else -> null
+            }
+            if (b == BrushType.NEON) drawPath(path, ink.copy(alpha = 0.25f), style = Stroke(w * 2.4f, cap = cap))
+            drawPath(path, ink.copy(alpha = b.alpha.coerceIn(0.4f, 1f)), style = Stroke(w, cap = cap, pathEffect = effect))
+        }
+        Text(stringResource(brushLabel(b)), style = MaterialTheme.typography.labelSmall, color = ink, maxLines = 1)
     }
 }
 

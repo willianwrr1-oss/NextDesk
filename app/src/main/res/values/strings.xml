@@ -382,6 +382,7 @@
         <item>0.2.0: Cadernos, páginas e agenda.</item>
         <item>0.1.0: Identidade visual, estrutura do app e banco de dados.</item>
     </string-array>
+    <string name="agenda_week_short">Sem</string>
     <string name="brush_ballpoint">Esferográfica</string>
     <string name="brush_fountain">Tinteiro</string>
     <string name="brush_brush">Pincel</string>

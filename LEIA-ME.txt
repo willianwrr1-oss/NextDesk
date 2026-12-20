@@ -1,8 +1,7 @@
-NextDesk 1.8.2 - alterações (sobre a 1.8.1)
+NextDesk 1.9.0 - alterações (sobre a 1.8.2)
 
-- Página sempre centralizada; zoom mínimo = largura da tela (não afasta mais além disso).
-- Rejeição de palma: toque durante ou até 0,7 s depois da caneta é ignorado; dedo na tela com a caneta escrevendo não vira zoom/rolagem.
-- Rabisco de apagar: 3 ou mais zigue-zagues (cima/baixo) com a caneta apagam o que estiver sob o rabisco (traços, formas, textos etc.). O rabisco não fica desenhado. Letras pequenas não disparam.
+- Barras do editor no estilo Samsung Notes (opção B): barra de ferramentas em cápsula flutuante; segunda barra em cartão arredondado com seletor "Só caneta / Caneta + dedo" e pincéis como cartões com prévia do traço.
+- Calendário (visão mês): coluna "Sem" com o número da semana (ISO), respeitando o primeiro dia da semana configurado.
 
-Arquivos: EditorCanvas.kt, EditorTools.kt, EditorToolsTest.kt, build.gradle.kts, README.md
-Dica: se alguma letra sua sumir sem querer, desfaça (desfazer) e me avise para ajustar a sensibilidade.
+Arquivos: EditorScreen.kt, AgendaScreen.kt, AgendaRange.kt, AgendaRangeTest.kt, strings.xml, build.gradle.kts, README.md
+Não testado no aparelho: aparência das barras e da coluna de semanas.

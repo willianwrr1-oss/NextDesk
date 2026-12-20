@@ -17,4 +17,15 @@ class AgendaRangeTest {
         assertEquals(LocalDate.of(2026, 12, 19), e)
         assertEquals(LocalDate.of(2026, 12, 18), s)
     }
+
+    @Test fun weekNumberMondayStart() {
+        assertEquals(1, weekNumber(LocalDate.of(2024, 12, 30)))
+        assertEquals(51, weekNumber(LocalDate.of(2026, 12, 14)))
+        assertEquals(53, weekNumber(LocalDate.of(2026, 12, 28)))
+    }
+
+    @Test fun weekNumberSundayStart() {
+        assertEquals(51, weekNumber(LocalDate.of(2026, 12, 13)))
+        assertEquals(1, weekNumber(LocalDate.of(2027, 1, 3)))
+    }
 }
