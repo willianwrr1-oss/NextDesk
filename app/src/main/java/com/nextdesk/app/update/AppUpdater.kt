@@ -44,7 +44,7 @@ object AppUpdater {
     }
 
     /** Baixa o APK para cache/update/NextDesk.apk, seguindo redirecionamentos à mão (só https). */
-    suspend fun download(context: Context, url: String, onProgress: (Float) -> Unit): File = withContext(Dispatchers.IO) {
+    suspend fun download(context: Context, url: String, onProgress: (done: Long, total: Long) -> Unit): File = withContext(Dispatchers.IO) {
         val dir = File(context.cacheDir, "update").apply { mkdirs(); listFiles()?.forEach { it.delete() } }
         val out = File(dir, "NextDesk.apk")
         var current = url
@@ -64,23 +64,31 @@ object AppUpdater {
         }
         val conn = c ?: throw IOException("redirecionamentos demais")
         val total = conn.contentLengthLong
-        conn.inputStream.use { input ->
-            out.outputStream().use { o ->
-                val buf = ByteArray(64 * 1024)
-                var done = 0L
-                while (true) {
-                    val n = input.read(buf)
-                    if (n < 0) break
-                    o.write(buf, 0, n)
-                    done += n
-                    if (total > 0) onProgress((done.toFloat() / total).coerceIn(0f, 1f))
+        try {
+            conn.inputStream.use { input ->
+                out.outputStream().use { o ->
+                    val buf = ByteArray(64 * 1024)
+                    var done = 0L
+                    var lastEmit = 0L
+                    while (true) {
+                        val n = input.read(buf)
+                        if (n < 0) break
+                        o.write(buf, 0, n)
+                        done += n
+                        val now = System.currentTimeMillis()
+                        if (now - lastEmit >= 250L) { lastEmit = now; onProgress(done, total) }
+                    }
+                    onProgress(done, total)
                 }
             }
+            if (out.length() < MIN_APK_BYTES) throw IOException("arquivo baixado pequeno demais (${out.length()} bytes)")
+            val info = context.packageManager.getPackageArchiveInfo(out.absolutePath, 0)
+                ?: throw IOException("o arquivo baixado não é um APK válido")
+            if (info.packageName != context.packageName) throw IOException("o APK é de outro app (${info.packageName})")
+        } catch (e: Exception) {
+            out.delete()
+            throw e
         }
-        if (out.length() < MIN_APK_BYTES) throw IOException("arquivo baixado pequeno demais (${out.length()} bytes)")
-        val info = context.packageManager.getPackageArchiveInfo(out.absolutePath, 0)
-            ?: throw IOException("o arquivo baixado não é um APK válido")
-        if (info.packageName != context.packageName) throw IOException("o APK é de outro app (${info.packageName})")
         out
     }
 
@@ -100,6 +108,11 @@ object AppUpdater {
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK),
         )
         return true
+    }
+
+    /** Apaga o APK baixado (cache/update). O Android não deixa apagar durante a instalação, então isto roda na abertura do app. */
+    fun cleanup(context: Context) {
+        File(context.cacheDir, "update").listFiles()?.forEach { it.delete() }
     }
 
     fun openInBrowser(context: Context, url: String) {

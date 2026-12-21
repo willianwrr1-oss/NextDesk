@@ -363,6 +363,8 @@
     <string name="update_ignore">Ignorar esta versão</string>
     <string name="update_unignore">Voltar a avisar</string>
     <string name="update_ignored">Você ignorou a versão %1$s.</string>
+    <string name="update_downloading_size">Baixando… %1$s</string>
+    <string name="update_notices">O Android sempre pede a confirmação final da instalação. Se você usa o app também na Pasta Segura, atualize nas duas cópias. A primeira instalação com este recurso (1.10.0) precisa ser manual.</string>
     <string name="update_downloading">Baixando… %1$d%%</string>
     <string name="update_need_permission">Ative "Instalar apps desconhecidos" para o NextDesk na tela que abriu, volte e toque em Atualizar agora de novo.</string>
     <string name="update_failed">Não foi possível atualizar: %1$s</string>
@@ -394,6 +396,7 @@
         <item>1.7.0: Borracha parcial, régua, formas automáticas, copiar/recortar/colar e ordem dos elementos.</item>
         <item>1.8.0: Configurações completas do editor, botão da S Pen como borracha e abertura mais longa.</item>
         <item>1.10.0: Update dentro do app pelas Releases do GitHub, com aviso, ignorar versão e busca automática; página centralizada, rejeição de palma e rabisco que apaga; barras do editor renovadas e número da semana no calendário.</item>
+        <item>1.10.1: Update em segundo plano mais completo: progresso a cada instante, APK inválido é apagado e o arquivo baixado é removido ao abrir o app.</item>
         <item>1.2.0: Tela Documentos com busca, favoritos e PDF; chave fixa de assinatura para atualizar sem desinstalar.</item>
         <item>1.1.2: Abertura animada rápida (pulso), de cerca de 1,3 s.</item>
         <item>1.1.1: Abertura animada contínua e texto do módulo Documentos corrigido.</item>

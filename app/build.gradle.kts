@@ -16,7 +16,7 @@ android {
         // versionCode = minutos desde 1970, para sempre crescer a cada compilação
         versionCode = (project.findProperty("versionCodeOverride") as String?)?.toIntOrNull()
             ?: (System.currentTimeMillis() / 60000L).toInt()
-        versionName = "1.10.0"
+        versionName = "1.10.1"
     }
 
     // Chave fixa de depuração: sem ela cada compilação no GitHub sai assinada com uma chave diferente

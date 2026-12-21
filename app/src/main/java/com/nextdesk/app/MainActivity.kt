@@ -36,6 +36,7 @@ class MainActivity : FragmentActivity() {
         super.onCreate(savedInstanceState)
         askNotificationPermissionOnce()
         val container = (application as NextDeskApp).container
+        container.updateManager.cleanup()
         lifecycleScope.launch {
             container.settingsRepository.prefs.collect {
                 latest = it

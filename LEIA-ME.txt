@@ -1,28 +1,11 @@
-NextDesk 1.10.0 - alterações (sobre a 1.9.0)
+NextDesk 1.10.1 - alterações (sobre a 1.10.0). Nenhum arquivo novo.
 
-NOVOS (não existem na versão anterior):
-  .github/workflows/android.yml  (substitui o anterior; é um arquivo existente, ver abaixo)
-  app/src/main/java/com/nextdesk/app/update/AppUpdater.kt        NOVO
-  app/src/main/java/com/nextdesk/app/update/UpdateManager.kt     NOVO
-  app/src/main/java/com/nextdesk/app/ui/update/UpdateScreen.kt   NOVO
-  app/src/main/java/com/nextdesk/app/domain/UpdateCheck.kt       NOVO
-  app/src/main/res/xml/update_paths.xml                          NOVO
-  app/src/test/java/com/nextdesk/app/domain/UpdateCheckTest.kt   NOVO
-  docs/ATUALIZACAO.md                                            NOVO
+- Download em segundo plano com progresso a cada 250 ms; mostra o tamanho baixado se o total for desconhecido.
+- APK inválido, pequeno demais ou de outro app é apagado e o motivo aparece na tela (botão "Baixar pelo navegador" continua separado).
+- O arquivo baixado (cache/update) é apagado toda vez que o app abre, se não houver download em andamento.
+- Avisos na tela: confirmação final do Android, Pasta Segura (atualizar nas duas) e primeira instalação manual.
 
-ALTERADOS: AndroidManifest.xml, build.gradle.kts, strings.xml, AppContainer.kt, SettingsRepository.kt,
-  Destination.kt, NextDeskNavHost.kt, NextDeskShell.kt, README.md, android.yml
-
-O que faz:
-- Item "Update" no menu, logo abaixo de Configurações, com selo verde pulsante quando há versão nova.
-- Página Update: versão instalada, última verificação, "Verificar agora", cartão da nova versão com
-  Atualizar agora / Agora não / Ignorar esta versão, e busca automática (manual, ao abrir, diária, semanal com horário).
-- Atualizar agora baixa dentro do app, com barra de progresso, e abre o instalador. Se falhar, mostra o motivo e o botão "Baixar pelo navegador".
-- Workflow publica a Release com tag v<versão>-<código>, APK NextDesk.apk e notas da versão.
-- Mesma chave de assinatura (app/debug.keystore, não alterar).
-
-IMPORTANTE:
-1) O repositório precisa ser público.
-2) A 1.10.0 precisa ser instalada manualmente (APK baixado da Release). Daí em diante o Update funciona dentro do app.
-3) O versionCode passa a vir do workflow (minutos desde 1970, como antes); não diminui, então instala por cima.
-4) Para testar o Update, publique uma versão maior depois (ex.: 1.10.1) e use "Verificar agora" na 1.10.0.
+Alterados: AppUpdater.kt, UpdateManager.kt, UpdateScreen.kt, MainActivity.kt, strings.xml, build.gradle.kts, README.md, docs/ATUALIZACAO.md
+Não compilado nem testado no aparelho: download e instalação reais.
+Conferir após o build: Update > Atualizar agora > barra > confirmar > abrir o app; cache/update deve ficar vazia.
+Lembrete: a 1.10.0 precisa ter sido instalada manualmente uma vez; esta 1.10.1 já pode ser instalada pelo Update da 1.10.0.

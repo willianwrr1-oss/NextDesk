@@ -131,11 +131,17 @@ fun UpdateScreen(container: AppContainer) {
                     )
                     if (prefs.updateFoundNotes.isNotBlank()) Text(prefs.updateFoundNotes)
                     Text(stringResource(R.string.update_keeps_data), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.update_notices), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     if (ignored) Text(stringResource(R.string.update_ignored, prefs.updateFoundName), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     val s = state
                     if (s is UpdateState.Downloading) {
-                        Text(stringResource(R.string.update_downloading, (s.progress * 100).toInt()))
-                        LinearProgressIndicator(progress = { s.progress }, modifier = Modifier.fillMaxWidth())
+                        if (s.progress >= 0f) {
+                            Text(stringResource(R.string.update_downloading, (s.progress * 100).toInt()))
+                            LinearProgressIndicator(progress = { s.progress }, modifier = Modifier.fillMaxWidth())
+                        } else {
+                            Text(stringResource(R.string.update_downloading_size, formatBytes(s.done)))
+                            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                        }
                     } else {
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Button(onClick = { manager.installNow(prefs) }) { Text(stringResource(R.string.update_now)) }

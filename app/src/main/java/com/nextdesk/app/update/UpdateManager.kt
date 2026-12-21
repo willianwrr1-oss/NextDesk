@@ -19,7 +19,10 @@ sealed interface UpdateState {
     data object Idle : UpdateState
     data object Checking : UpdateState
     data object UpToDate : UpdateState
-    data class Downloading(val progress: Float) : UpdateState
+    data class Downloading(val done: Long, val total: Long) : UpdateState {
+        /** 0..1, ou -1 quando o tamanho total é desconhecido. */
+        val progress: Float get() = if (total > 0) (done.toFloat() / total).coerceIn(0f, 1f) else -1f
+    }
     data object NeedPermission : UpdateState
     data class Failed(val reason: String) : UpdateState
 }
@@ -75,15 +78,21 @@ class UpdateManager(
     fun installNow(prefs: AppPrefs) {
         val url = prefs.updateFoundUrl
         if (url.isBlank() || _state.value is UpdateState.Downloading) return
-        _state.value = UpdateState.Downloading(0f)
+        _state.value = UpdateState.Downloading(0L, prefs.updateFoundSize)
         scope.launch {
             _state.value = try {
-                val apk = AppUpdater.download(context, url) { _state.value = UpdateState.Downloading(it) }
+                val apk = AppUpdater.download(context, url) { d, t -> _state.value = UpdateState.Downloading(d, if (t > 0) t else prefs.updateFoundSize) }
                 if (AppUpdater.install(context, apk)) UpdateState.Idle else UpdateState.NeedPermission
             } catch (e: Exception) {
                 UpdateState.Failed(e.message ?: "falha no download")
             }
         }
+    }
+
+    /** Apaga o APK baixado, se não houver download em andamento. Chamado toda vez que o app abre. */
+    fun cleanup() {
+        if (_state.value is UpdateState.Downloading) return
+        scope.launch(kotlinx.coroutines.Dispatchers.IO) { AppUpdater.cleanup(context) }
     }
 
     fun openInBrowser(url: String) = AppUpdater.openInBrowser(context, url)
